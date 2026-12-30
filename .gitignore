@@ -1,0 +1,17 @@
+/App/
+/Verification/
+/build/
+/artifacts/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.log
+.env
+.env.*
+/Brand/*
+!/Brand/Goma-Visor.png
+!/Brand/Visor-*.svg
+!/Brand/Visor-Preview.png
+!/Brand/CaptureMado.ico

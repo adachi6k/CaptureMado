@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<Product>CaptureMado</Product><Version>2.1.0</Version><Description>CaptureMado</Description><OutputType>WinExe</OutputType><TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+<PlatformTarget>x64</PlatformTarget><RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<UseWinUI>true</UseWinUI><WindowsPackageType>None</WindowsPackageType>
+<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained><SelfContained>true</SelfContained>
+<WindowsAppSdkDeploymentManagerInitialize>false</WindowsAppSdkDeploymentManagerInitialize>
+<ApplicationIcon>App.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest><Nullable>enable</Nullable>
+<PublishTrimmed>false</PublishTrimmed><DebugType>none</DebugType>
+</PropertyGroup>
+<ItemGroup>
+<Content Include="Goma.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+<Content Include="App.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/><PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001"/>
+<PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654"/>
+<PackageReference Include="NAudio.Wasapi" Version="2.2.1"/>
+<PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2"/></ItemGroup>
+<Target Name="CopyWinUIResources" AfterTargets="Publish"><ItemGroup><WinUIResource Include="$(TargetDir)*.xbf;$(TargetDir)CaptureMado.pri"/></ItemGroup><Copy SourceFiles="@(WinUIResource)" DestinationFolder="$(PublishDir)" /></Target></Project>

@@ -1,0 +1,7 @@
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+<assemblyIdentity version="1.0.0.0" name="CaptureMado.app"/>
+<application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings>
+<dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+</windowsSettings></application>
+<compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application></compatibility>
+<file name="Microsoft.Graphics.Canvas.dll"><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel" threadingModel="both"/><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.CanvasDevice" threadingModel="both"/><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.CanvasSwapChain" threadingModel="both"/><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.CanvasRenderTarget" threadingModel="both"/><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.CanvasBitmap" threadingModel="both"/><activatableClass xmlns="urn:schemas-microsoft-com:winrt.v1" name="Microsoft.Graphics.Canvas.CanvasDrawingSession" threadingModel="both"/></file></assembly>
