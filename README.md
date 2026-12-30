@@ -8,9 +8,23 @@ Monitor HDMI video and audio on Windows while Codex or another compatible AI ass
 
 **v0.9.0 Preview** · Windows x64 · English / 日本語 · [Build from source](#build-from-source) · [Connect Codex](#connect-codex)
 
+## How it works
+
+![A capture card feeds HDMI video and audio to CaptureMado. The AI assistant requests a frame, audio clip or levels over MCP. You review its suggestion, update the board and test again.](docs/images/mcp-workflow.svg)
+
+**You control sharing.** AI access starts off. While enabled, eligible clients under your Windows account can make repeated requests. The badge shows capture activity. Click it to revoke access. You can use CaptureMado on its own without configuring MCP.
+
+## CaptureMado on Windows
+
+| Select inputs | About and privacy |
+| :---: | :---: |
+| [![CaptureMado input screen with USB Video at 1280 × 720, 60 fps and USB Digital Audio selected](docs/images/input-en.jpg)](docs/images/input-en.jpg) | [![CaptureMado 0.9.0 About screen with component terms, licenses and privacy information](docs/images/about-en.jpg)](docs/images/about-en.jpg) |
+
+*Captured on Windows with CaptureMado v0.9.0. Click either screenshot for the full-size view.*
+
 ## Debug a change together
 
-Suppose your FPGA draws a test pattern, but the rightmost color bar disappears after a timing change. Connect the board’s HDMI output to a USB capture card, start playback and enable **AI access**. In your coding session, ask:
+Suppose the rightmost color bar disappears from an FPGA test pattern after a timing change. Connect the board’s HDMI output to a USB capture card, start playback and enable **AI access**. Ask your coding assistant:
 
 > Use CaptureMado to grab a frame. Compare the visible bars with the test pattern defined in my HDL. Which part of the horizontal timing should we check first?
 
@@ -18,9 +32,7 @@ Review the suggestion, update the design and program the board. Then ask:
 
 > Capture another frame and compare the right edge with the previous one. With the stereo test tone playing, measure both channels and tell me whether either one is silent.
 
-The assistant gets the input frame without the player controls. You can also put the monitor on **Hold** to discuss a particular frame. For an audio issue, request the next 1–5 seconds as a WAV clip. Frame and audio requests are separate.
-
-**You control sharing.** AI access starts off. While enabled, eligible clients under your Windows account can make repeated requests. The on-screen badge shows capture activity. Click it to revoke access. CaptureMado does not continuously stream media to the assistant. You can use the monitor on its own without configuring MCP.
+The assistant gets the input frame without the player controls. Put the monitor on **Hold** to discuss a particular frame. For an audio issue, request the next 1–5 seconds as a WAV clip. Frame and audio requests are separate. CaptureMado does not continuously stream media to the assistant.
 
 ## Interface language
 
