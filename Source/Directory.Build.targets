@@ -4,6 +4,8 @@
     <CaptureMadoRoot>$(MSBuildThisFileDirectory)..\</CaptureMadoRoot>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="$(CaptureMadoRoot)licenses\dotnet\Library-Notice.txt" Link="licenses\dotnet\Library-Notice.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(CaptureMadoRoot)LICENSE;$(CaptureMadoRoot)NOTICE;$(CaptureMadoRoot)SECURITY.md;$(CaptureMadoRoot)PRIVACY.md;$(CaptureMadoRoot)BRAND.md;$(CaptureMadoRoot)THIRD-PARTY-NOTICES.md"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(CaptureMadoRoot)COMPONENT-TERMS.txt" Link="COMPONENT-TERMS.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(MSBuildProjectName)' == 'CaptureMado'" />

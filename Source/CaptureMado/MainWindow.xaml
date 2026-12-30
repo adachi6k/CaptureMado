@@ -108,7 +108,7 @@
  <Grid x:Name="LegalLayer" Background="#61040B10" Visibility="Collapsed">
   <Border MaxWidth="528" Margin="12" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#141B21" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="20">
    <ScrollViewer x:Name="LegalScroll" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Padding="26,20,26,22" Spacing="14">
+    <StackPanel Padding="26,16,26,16" Spacing="11">
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Image x:Name="LegalMascot" Source="ms-appx:///Goma.png" Width="82" Height="82"/>
@@ -149,6 +149,8 @@
    <ComboBox Grid.Row="1" x:Name="DocChoice" SelectionChanged="ReadDocument"/>
    <ScrollViewer x:Name="DocScroll" Grid.Row="2" Padding="8,0,14,0">
     <StackPanel Spacing="8">
+     <HyperlinkButton x:Name="LibraryLink" Visibility="Collapsed" NavigateUri="https://dotnet.microsoft.com/en-us/dotnet_library_license.htm"/>
+     <HyperlinkButton x:Name="MicrosoftPrivacyLink" Visibility="Collapsed" NavigateUri="https://privacy.microsoft.com/privacystatement"/>
      <HyperlinkButton x:Name="ArchiveLink" NavigateUri="https://web.archive.org/web/20250313073221/http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm"/>
      <HyperlinkButton x:Name="SdkLink" NavigateUri="https://learn.microsoft.com/en-us/legal/windows-sdk/license"/>
      <TextBlock x:Name="DocBody" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="14" LineHeight="21"/>

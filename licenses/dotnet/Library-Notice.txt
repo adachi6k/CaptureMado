@@ -1,0 +1,38 @@
+.NET Library License | CaptureMado
+
+対象ファイル / Covered files
+• coreclr.dll
+• Microsoft.DiaSymReader.Native.amd64.dll
+
+Windows x64 版の本体と MCP サーバーには、それぞれ上記の 2 ファイルが含まれます。
+これらには Microsoft の .NET Library License が適用されます。CaptureMado の
+コードは引き続き Apache License 2.0 の対象です。
+
+この案内は要約です。正式な条件は下記の Microsoft の原文をご確認ください。
+ランタイムは同意画面より前に読み込まれます。Windows エラー報告には .NET の
+クラッシュ診断情報が含まれる場合があります。AI アクセスは別途許可が必要です。
+
+Each Windows x64 executable ships with its own copy of both files above.
+Microsoft's .NET Library License applies to those files. CaptureMado's
+own code remains under Apache License 2.0.
+
+This notice summarizes the scope. Microsoft's terms below govern.
+The runtime loads before the monitor can display its consent screen.
+Windows Error Reporting may include .NET crash diagnostics. AI access
+requires a separate choice. The MCP server has no consent screen.
+
+Microsoft .NET Library License
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+
+Windows binary license mapping
+https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+Microsoft Privacy Statement
+https://privacy.microsoft.com/privacystatement
+
+Redistribution | 再配布について
+DLL 単体での配布はできません。再配布前に第 3 条の同意、補償、制限事項を
+含む適用条件をご確認ください。本体での同意は再配布の許諾ではありません。
+Distribute the files only as part of an application. Review section 3,
+including downstream agreements, indemnification and restrictions.
+Accepting the monitor's terms does not authorize redistribution.

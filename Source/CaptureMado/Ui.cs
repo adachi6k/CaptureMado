@@ -95,7 +95,10 @@ internal static class Ui
     internal static string Changed => Japanese ? "利用条件が変更されました。アプリを再起動してください。" : "The terms changed. Restart CaptureMado.";
     internal static string SaveError => Japanese ? "利用条件の確認または同意の保存ができません。ファイルと保存先を確認してください。" : "Could not verify the terms or save your choice. Check the files and folder permissions.";
     internal static string ReadError => Japanese ? "文書を読み込めません。配布フォルダーを確認してください。" : "Could not read the document. Check the application folder.";
-    internal static string Agree => Japanese ? "同梱コンポーネントの利用条件に同意します" : "I agree to the terms for the bundled components.";
+    internal static string LibraryScope => Japanese ? "本体・MCP" : "Monitor & MCP";
+    internal static string LibraryTerms => Japanese ? ".NET Library License 原文（ブラウザーで開く）" : ".NET Library License (opens in browser)";
+    internal static string MicrosoftPrivacy => Japanese ? "Microsoft プライバシー声明（ブラウザーで開く）" : "Microsoft Privacy Statement (opens in browser)";
+    internal static string Agree => Japanese ? ".NET を含む同梱コンポーネントの利用条件に同意します" : "I agree to the bundled component terms, including .NET.";
     internal static string Exit => Japanese ? "終了" : "Exit";
     internal static string Accept => Japanese ? "同意して始める" : "Accept and start";
     internal static string Document => Japanese ? "文書" : "Document";

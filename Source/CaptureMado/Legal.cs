@@ -13,11 +13,7 @@ public sealed partial class MainWindow
     string fingerprint = "";
     readonly ConsentRecord consent = new(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CaptureMado"));
-    static readonly string[] msTerms = {
-        "COMPONENT-TERMS.txt", "licenses/WindowsAppSDK/license.txt",
-        "licenses/WindowsML-Runtime/license.txt", "licenses/WindowsAppSDK-ML/license.txt",
-        "licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt", "licenses/WebView2/LICENSE.txt"
-    };
+    static readonly string[] msTerms = ConsentRecord.Documents;
 
     async void CheckTerms(object sender, RoutedEventArgs args)
     {
@@ -77,6 +73,8 @@ public sealed partial class MainWindow
         LegalRows.Children.Clear();
         LegalRows.Children.Add(Item("\uE8D7", Ui.Terms, "Microsoft", () =>
             ShowDocuments(Ui.Terms, msTerms)));
+        LegalRows.Children.Add(Item("\uE756", ".NET Library License", Ui.LibraryScope, () =>
+            ShowDocuments(".NET Library License", new[] { ConsentRecord.LibraryNotice })));
         LegalRows.Children.Add(Item("\uE943", Ui.Software, "Apache 2.0", () =>
             ShowDocuments(Ui.Software, new[] { "LICENSE", "NOTICE" })));
         LegalRows.Children.Add(Item("\uE8FD", Ui.Notices, "", ShowNotices));
@@ -140,6 +138,7 @@ public sealed partial class MainWindow
     {
         if (DocChoice.SelectedItem is not string file) return;
         ArchiveLink.Visibility = SdkLink.Visibility = file == msTerms[0] ? On : Off;
+        LibraryLink.Visibility = MicrosoftPrivacyLink.Visibility = file == ConsentRecord.LibraryNotice ? On : Off;
         try { DocBody.Text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)); }
         catch { DocBody.Text = Ui.ReadError; }
         DocScroll.ChangeView(null, 0, null, true);

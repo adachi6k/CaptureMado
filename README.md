@@ -58,7 +58,9 @@ Keep the entire `App` folder together. The monitor works without the MCP server.
 
 Before the monitor scans devices or listens for MCP requests, review the bundled component terms. Select the checkbox and **Accept and start (同意して始める)** to continue, or **Exit (終了)** to quit without accepting. AI access remains off. The WinUI interface itself uses the Windows App SDK to display this screen.
 
-The monitor saves a fingerprint of the agreement revision and bundled terms in `%LOCALAPPDATA%\CaptureMado\terms.accepted` for this Windows user. It asks again if the record is absent or the covered text changes. The app does not send the record anywhere. The standalone MCP bridge cannot enable the monitor.
+Select **.NET Library License** on the welcome or About screen to see the [covered DLLs](licenses/dotnet/Library-Notice.txt) in both the monitor and the MCP server. The file list is available offline. Microsoft's full terms and privacy statement open in a browser. Review these terms before using the standalone MCP server, which has no consent screen.
+
+The monitor saves a fingerprint of the agreement revision and bundled terms in `%LOCALAPPDATA%\CaptureMado\terms.accepted` for this Windows user. It asks again if the record is absent or the covered text changes, including the local .NET notice. Online documents are not fetched or tracked automatically. The app does not send the record anywhere. The standalone MCP bridge cannot enable the monitor.
 
 Use the **ⓘ** button on the welcome or input screen, or **Settings → About (設定 → このアプリについて)** during playback, to view the version, component terms, Apache license, third-party notices, brand guidelines and privacy and security documents. Select a document from the drop-down. External references open in your browser. Press **Esc** to return.
 

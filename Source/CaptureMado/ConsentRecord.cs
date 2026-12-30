@@ -8,7 +8,13 @@ namespace CaptureMado;
 internal sealed class ConsentRecord(string directory)
 {
     // Change this revision when the acceptance wording or scope changes.
-    const string Revision = "CaptureMado-component-terms-v1";
+    const string Revision = "CaptureMado-component-terms-v3";
+    internal const string LibraryNotice = "licenses/dotnet/Library-Notice.txt";
+    internal static readonly string[] Documents = {
+        "COMPONENT-TERMS.txt", LibraryNotice, "licenses/WindowsAppSDK/license.txt",
+        "licenses/WindowsML-Runtime/license.txt", "licenses/WindowsAppSDK-ML/license.txt",
+        "licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt", "licenses/WebView2/LICENSE.txt"
+    };
     string PathName => Path.Combine(directory, "terms.accepted");
 
     internal static string Fingerprint(string root, string[] documents)

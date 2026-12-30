@@ -30,9 +30,24 @@ try
     File.Delete(path);
     try { ConsentRecord.Fingerprint(dir.FullName, docs); throw new Exception("missing document accepted"); }
     catch (FileNotFoundException) { Check(true, "missing document"); }
+
+    var documents = ConsentRecord.Documents;
+    Check(Array.IndexOf(documents, ConsentRecord.LibraryNotice) >= 0, ".NET notice required");
+    foreach (var document in documents)
+    {
+        var target = Path.Combine(dir.FullName, document);
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        File.WriteAllText(target, document);
+    }
+    record.Save(ConsentRecord.Fingerprint(dir.FullName, documents));
+    var notice = Path.Combine(dir.FullName, ConsentRecord.LibraryNotice);
+    File.AppendAllText(notice, " revised");
+    Check(!record.Matches(ConsentRecord.Fingerprint(dir.FullName, documents)), ".NET notice change requires acceptance");
+    File.Delete(notice);
+    try { ConsentRecord.Fingerprint(dir.FullName, documents); throw new Exception("missing .NET notice accepted"); }
+    catch (FileNotFoundException) { Check(true, "missing .NET notice blocks acceptance"); }
 }
 finally
 {
-    foreach (var file in dir.GetFiles()) file.Delete();
-    dir.Delete();
+    dir.Delete(recursive: true);
 }

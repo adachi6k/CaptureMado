@@ -32,8 +32,14 @@ jobs:
         run: |
           $files = @('CaptureMado.exe', 'Mcp/CaptureMado.Mcp.exe', 'COMPONENT-TERMS.txt')
           foreach ($folder in '.', 'Mcp') {
-            foreach ($notice in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'licenses/dotnet/LICENSE.TXT') {
+            foreach ($notice in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'licenses/dotnet/LICENSE.TXT',
+                     'licenses/dotnet/THIRD-PARTY-NOTICES.TXT', 'licenses/dotnet/Library-Notice.txt') {
               $files += "$folder/$notice"
+            }
+            $noticeText = Get-Content -Raw -LiteralPath "build/App/$folder/licenses/dotnet/Library-Notice.txt"
+            foreach ($dll in 'coreclr.dll', 'Microsoft.DiaSymReader.Native.amd64.dll') {
+              $files += "$folder/$dll"
+              if (!$noticeText.Contains($dll)) { throw "Missing .NET notice for $folder/$dll" }
             }
           }
           foreach ($file in $files) {

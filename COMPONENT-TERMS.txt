@@ -1,5 +1,5 @@
 CaptureMado | 同梱コンポーネントの利用条件
-Bundled Microsoft components · Revision 2
+Bundled Microsoft components · Revision 3
 
 Microsoft 製の同梱部品は、CaptureMado の Windows 版の一部として、
 各部品に適用される Microsoft の利用条件に従って使用してください。
@@ -7,6 +7,17 @@ Microsoft 製の同梱部品は、CaptureMado の Windows 版の一部として�
 
 この同意は、CaptureMado のコードに対する Apache License 2.0 の
 許諾を変更しません。AI への共有や機器のアクセス許可も含みません。
+
+本体と MCP サーバーに含まれる coreclr.dll と
+Microsoft.DiaSymReader.Native.amd64.dll には .NET Library License が
+適用されます。対象ファイルと原文へのリンクは「.NET Library License」
+から確認できます。MCP サーバー単体には同意画面がありません。
+
+The .NET Library License applies to coreclr.dll and
+Microsoft.DiaSymReader.Native.amd64.dll in both the monitor and MCP
+server. Select ".NET Library License" for the file list and a link to
+Microsoft's terms. The standalone MCP server has no consent screen.
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
 
 1. Use the bundled Microsoft components as part of CaptureMado on
    Windows, subject to the applicable Microsoft terms identified below.

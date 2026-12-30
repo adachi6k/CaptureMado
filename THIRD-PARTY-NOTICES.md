@@ -6,7 +6,18 @@ This inventory covers the CaptureMado 0.9.0 self-contained Windows x64 build. Ea
 
 Both executables use the [.NET runtime](https://github.com/dotnet/runtime). Each publish directory includes the MIT license and third-party notices from the selected `Microsoft.NETCore.App.Runtime.win-x64` pack under `licenses/dotnet/`. See the runtime pack entry in the corresponding `.deps.json` for its version.
 
-The runtime pack notice does not cover every Windows binary. Review the [Windows-specific .NET licensing information](https://github.com/dotnet/core/blob/main/license-information-windows.md) and the [.NET Library License](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm) for `coreclr.dll` before redistribution.
+### .NET Library License on Windows
+
+Microsoft identifies the following exceptions to the runtime pack's general MIT terms in its [Windows binary license mapping](https://github.com/dotnet/core/blob/main/license-information-windows.md). The [Microsoft .NET Library License](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm) applies to both files in each Windows x64 publish directory.
+
+| File | Monitor | MCP server |
+| --- | --- | --- |
+| Runtime engine | `App/coreclr.dll` | `App/Mcp/coreclr.dll` |
+| Native symbol reader | `App/Microsoft.DiaSymReader.Native.amd64.dll` | `App/Mcp/Microsoft.DiaSymReader.Native.amd64.dll` |
+
+Both directories include a [bilingual scope notice](licenses/dotnet/Library-Notice.txt) alongside the runtime notices. Microsoft's full terms are online. Review section 3 before distributing either executable, including restrictions on standalone distribution, agreements with distributors and external users, and indemnification. The monitor's local acceptance record does not establish downstream agreement. The MCP server runs independently with no consent UI.
+
+This inventory covers separate-file publishes of .NET 10.0.12 for Windows x64. Recheck the mapping when changing the runtime, architecture, deployment model or desktop framework. Microsoft's WPF-specific exceptions were absent from both outputs.
 
 The MCP server implements the protocol over standard input and output. The UI and audio dependencies below are specific to the monitor.
 

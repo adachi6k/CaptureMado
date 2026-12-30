@@ -107,6 +107,8 @@ public sealed partial class MainWindow
         AutomationProperties.SetName(DocChoice, Ui.Document);
         ArchiveLink.Content = Ui.Win2d;
         SdkLink.Content = Ui.Sdk;
+        LibraryLink.Content = Ui.LibraryTerms;
+        MicrosoftPrivacyLink.Content = Ui.MicrosoftPrivacy;
         ToolTipService.SetToolTip(AiBadge, Ui.Revoke);
     }
 }

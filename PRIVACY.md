@@ -2,6 +2,10 @@
 
 This notice covers the CaptureMado Windows monitor and its local MCP bridge. Windows, device drivers, external websites and your AI client or provider have their own data practices.
 
+## Windows runtime diagnostics
+
+The .NET runtime starts before the monitor can show the consent screen. The MCP server also loads its own runtime. Depending on Windows settings, Windows Error Reporting may include additional .NET diagnostics in crash reports sent to Microsoft. See [Microsoft's Windows runtime notes](https://github.com/dotnet/core/blob/main/license-information-windows.md) and [Microsoft Privacy Statement](https://privacy.microsoft.com/privacystatement).
+
 ## Monitoring a source
 
 After you accept the component terms, the monitor enumerates local video and audio devices. It uses device names, identifiers and supported formats to select inputs and detect compatible hardware. It can open a device named `USB Video` in exclusive mode before playback to enumerate formats. Check both selections, especially if several devices share a name.
