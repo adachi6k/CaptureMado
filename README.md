@@ -6,7 +6,17 @@
 
 Monitor HDMI video and audio on Windows while Codex or another compatible AI assistant checks the same output. CaptureMado’s local **Model Context Protocol (MCP)** server gives the assistant a way to request a frame, a short audio clip or channel levels as you work on the code.
 
-**v0.9.0 Preview** · Windows x64 · English / 日本語 · [Build from source](#build-from-source) · [Connect Codex](#connect-codex)
+**[Download CaptureMado v0.9.0 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.0/CaptureMado-v0.9.0-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
+
+[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.0) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.0/SHA256SUMS.txt) · [Build from source](#build-from-source)
+
+## Quick start
+
+1. Verify the ZIP against the checksum above and extract the entire folder. No installer is needed. This preview is unsigned, so Windows SmartScreen may show a warning.
+2. Connect your HDMI capture device, review the [component terms](COMPONENT-TERMS.txt) and open **CaptureMado.exe**. Accept the terms to continue.
+3. Select **Video**, **Format** and **Audio**, then click **Play**. Move the pointer over the video to show the controls.
+
+**Optional AI access.** [Connect Codex](#connect-codex), then enable **AI access** in the gear menu during playback. Click the AI badge to stop sharing.
 
 ## How it works
 
@@ -98,10 +108,10 @@ The monitor plays one input at a time. For example, a tested MS2109 setup uses `
 
 ## Connect Codex
 
-With the Codex CLI installed, run these commands from the folder containing `App` (the `build` directory for the commands above).
+With the Codex CLI installed, open PowerShell in the folder containing `CaptureMado.exe` (the extracted portable folder or `build\App` for a source build). Run these commands there.
 
 ```powershell
-codex mcp add capturemado -- (Resolve-Path .\App\Mcp\CaptureMado.Mcp.exe).Path
+codex mcp add capturemado -- (Resolve-Path .\Mcp\CaptureMado.Mcp.exe).Path
 codex mcp get capturemado
 ```
 
