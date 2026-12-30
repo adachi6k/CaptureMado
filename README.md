@@ -61,10 +61,12 @@ Copyright 2026 adachi6k
 
 CaptureMado 本体と MCP サーバーのソースコード、およびドキュメント本文には [Apache License 2.0](LICENSE) を適用します。
 
-以下の画像・アイコンはこのライセンスの対象外です。画像の利用条件は別途定めます。
+以下の画像・アイコンはこのライセンスの対象外です。名称と画像の利用については [CaptureMado と goma君の利用ガイド](BRAND.md) を参照してください。
 
 - `Brand/` 内の画像とアイコン
 - `Source/CaptureMado/App.ico`
 - `Source/CaptureMado/Goma.png`
 
-第三者のライブラリやランタイムには、それぞれのライセンスが適用されます。
+第三者のライブラリやランタイムには、それぞれのライセンスが適用されます。[第三者コンポーネント一覧と配布前の確認事項](THIRD-PARTY-NOTICES.md) を参照してください。
+
+上記の発行コマンドで、本体と MCP のそれぞれに `LICENSE`、`NOTICE`、`BRAND.md`、`THIRD-PARTY-NOTICES.md` と `licenses/` が入ります。依存パッケージの更新時は、空の出力先で再発行して通知を確認してください。
