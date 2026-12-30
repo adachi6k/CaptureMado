@@ -6,13 +6,13 @@
 
 Monitor HDMI video and audio on Windows while Codex or another compatible AI assistant checks the same output. CaptureMado’s local **Model Context Protocol (MCP)** server gives the assistant a way to request a frame, a short audio clip or channel levels as you work on the code.
 
-**[Download CaptureMado v0.9.0 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.0/CaptureMado-v0.9.0-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
+**[Download CaptureMado v0.9.1 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.1/CaptureMado-v0.9.1-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
 
-[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.0) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.0/SHA256SUMS.txt) · [Build from source](#build-from-source)
+[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.1) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.1/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 ## Quick start
 
-1. Verify the ZIP against the checksum above and extract the entire folder. No installer is needed. This preview is unsigned, so Windows SmartScreen may show a warning.
+1. Verify the ZIP against the checksum above and extract the entire ZIP into an empty folder. No installer is needed. This preview is unsigned, so Windows SmartScreen may show a warning.
 2. Connect your HDMI capture device, review the [component terms](COMPONENT-TERMS.txt) and open **CaptureMado.exe**. Accept the terms to continue.
 3. Select **Video**, **Format** and **Audio**, then click **Play**. Move the pointer over the video to show the controls.
 
@@ -72,7 +72,9 @@ From the repository root on Windows x64, use PowerShell 7.2 or later with the .N
 pwsh -NoProfile -File .\scripts\New-Portable.ps1
 ```
 
-Each run creates a new folder under `artifacts/portable/` containing a versioned ZIP and `SHA256SUMS.txt`. The script builds both executables, checks the bundled files and verifies each archived file against the build output. It does not sign, upload or release anything.
+Each run creates a new folder under `artifacts/portable/` containing a versioned ZIP and `SHA256SUMS.txt`. The script builds the launcher, monitor and MCP server, checks the folder layout and verifies each archived file against the build output. It does not sign, upload or release anything.
+
+The portable build uses the Windows .NET Framework 4.x compiler for the top-level `CaptureMado.exe` launcher. It starts the monitor in `Runtime\`, where the DLLs and component notices reside. The MCP path stays the same. When upgrading from v0.9.0, extract into an empty folder to avoid mixing old DLLs with the new launcher. If the folder path changes, update your MCP registration.
 
 In that output folder, verify the ZIP before extracting it.
 

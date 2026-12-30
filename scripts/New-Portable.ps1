@@ -26,21 +26,31 @@ function Publish-CaptureMadoProject([string]$Project, [string]$Destination) {
 # Only package fresh publish outputs. Never read a running app's directory.
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
-    Publish-CaptureMadoProject 'CaptureMado' $app
+    Publish-CaptureMadoProject 'CaptureMado' (Join-Path $app 'Runtime')
     Publish-CaptureMadoProject 'Bridge' (Join-Path $app 'Mcp')
+    # Use the Windows .NET Framework compiler so the launcher needs no sidecar DLLs.
+    $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    $info = Join-Path $stage 'Version.cs'
+    Set-Content -LiteralPath $info -Value ('[assembly: System.Reflection.AssemblyVersion("' + $version + '.0")]')
+    & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$app\CaptureMado.exe" "/win32icon:$app\Runtime\App.ico" $info (Join-Path $PSScriptRoot 'PortableLauncher.cs')
+    if ($LASTEXITCODE -ne 0) { throw 'Portable launcher build failed' }
     Copy-Item -LiteralPath (Join-Path $root 'PORTABLE.md') -Destination $app
 
-    $required = @('PORTABLE.md', 'App.ico', 'Goma.png', 'App.xbf', 'MainWindow.xbf',
+    $required = @('CaptureMado.exe', 'PORTABLE.md')
+    foreach ($entry in Get-ChildItem -LiteralPath $app -Force) {
+        if ($entry.Name -notin ($required + @('Runtime','Mcp'))) { throw "Unexpected root entry: $entry" }
+    }
+    $required += @('App.ico', 'Goma.png', 'App.xbf', 'MainWindow.xbf',
         'CaptureMado.pri', 'Microsoft.WindowsAppRuntime.dll', 'Microsoft.ui.xaml.dll',
         'Microsoft.Graphics.Canvas.dll', 'Microsoft.Graphics.Canvas.Interop.dll',
         'COMPONENT-TERMS.txt', 'licenses/NAudio-2.2.1.txt', 'licenses/Win2D-source.txt',
         'licenses/WindowsAppSDK/license.txt', 'licenses/WindowsAppSDK-ML/license.txt',
         'licenses/WindowsML-Runtime/license.txt', 'licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt',
-        'licenses/WebView2/LICENSE.txt')
-    foreach ($prefix in 'CaptureMado', 'Mcp/CaptureMado.Mcp') {
+        'licenses/WebView2/LICENSE.txt') | ForEach-Object { "Runtime/$_" }
+    foreach ($prefix in 'Runtime/CaptureMado', 'Mcp/CaptureMado.Mcp') {
         foreach ($ext in 'exe','dll','deps.json','runtimeconfig.json') { $required += "$prefix.$ext" }
     }
-    foreach ($prefix in '', 'Mcp/') {
+    foreach ($prefix in 'Runtime/', 'Mcp/') {
         foreach ($item in 'LICENSE','NOTICE','BRAND.md','PRIVACY.md','SECURITY.md','THIRD-PARTY-NOTICES.md',
                  'coreclr.dll','Microsoft.DiaSymReader.Native.amd64.dll','licenses/dotnet/LICENSE.TXT',
                  'licenses/dotnet/THIRD-PARTY-NOTICES.TXT','licenses/dotnet/Library-Notice.txt') {

@@ -1,6 +1,6 @@
 # Third-party components in CaptureMado
 
-This inventory covers the CaptureMado 0.9.0 self-contained Windows x64 build. Each component retains its own license. The original terms govern. This file is a guide to those terms and does not grant permission to redistribute third-party files.
+This inventory covers the CaptureMado 0.9.1 self-contained Windows x64 build. Each component retains its own license. The original terms govern. This file is a guide to those terms and does not grant permission to redistribute third-party files.
 
 ## Monitor and MCP server
 

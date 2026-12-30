@@ -51,3 +51,6 @@ jobs:
         run: dotnet run --project Tests/Consent -c Release
       - name: Test language selection
         run: dotnet run --project Tests/Language -c Release
+      - name: Build and verify the portable ZIP locally on the runner
+        shell: pwsh
+        run: ./scripts/New-Portable.ps1
