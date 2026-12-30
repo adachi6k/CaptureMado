@@ -13,5 +13,5 @@
 <Content Include="App.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/><PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2"/>
 <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654"/>
 <PackageReference Include="NAudio.Wasapi" Version="2.2.1"/>
-<PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.2"/></ItemGroup>
+<PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0"/></ItemGroup>
 <Target Name="CopyWinUIResources" AfterTargets="Publish"><ItemGroup><WinUIResource Include="$(TargetDir)*.xbf;$(TargetDir)CaptureMado.pri"/></ItemGroup><Copy SourceFiles="@(WinUIResource)" DestinationFolder="$(PublishDir)" /></Target></Project>
