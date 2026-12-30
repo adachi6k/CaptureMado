@@ -1,0 +1,47 @@
+name: Windows build and tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # Exercise the README's publish steps only on the temporary runner.
+      - name: Build the Windows monitor
+        run: dotnet publish Source/CaptureMado -c Release -o build/App
+      - name: Build the MCP server
+        run: dotnet publish Source/Bridge -c Release -o build/App/Mcp
+      - name: Check executables and bundled notices
+        shell: pwsh
+        run: |
+          $files = @('CaptureMado.exe', 'Mcp/CaptureMado.Mcp.exe', 'COMPONENT-TERMS.txt')
+          foreach ($folder in '.', 'Mcp') {
+            foreach ($notice in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'licenses/dotnet/LICENSE.TXT') {
+              $files += "$folder/$notice"
+            }
+          }
+          foreach ($file in $files) {
+            if ((Get-Item -LiteralPath "build/App/$file" -ErrorAction Stop).Length -eq 0) {
+              throw "Empty file: $file"
+            }
+          }
+      - name: Test first-run consent
+        run: dotnet run --project Tests/Consent -c Release
+      - name: Test language selection
+        run: dotnet run --project Tests/Language -c Release

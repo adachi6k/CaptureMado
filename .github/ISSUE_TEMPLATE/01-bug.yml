@@ -1,0 +1,42 @@
+name: Bug report
+description: Report unexpected behavior in the monitor or MCP server.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Omit personal information, device serial numbers, recordings and private paths.
+        [Report security concerns privately](https://github.com/adachi6k/CaptureMado/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: CaptureMado and Windows versions
+      description: Include the app version or commit and the Windows version and build.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with input selection. For MCP issues, include the client, tool name and AI access state.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead? Include any relevant error message with private details removed.
+    validations:
+      required: true
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Input setup
+      description: List the device model, video mode and audio format if relevant.

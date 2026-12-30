@@ -1,0 +1,52 @@
+name: Capture device compatibility
+description: Share results from a working, partially working or unsupported device.
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Omit personal information, device serial numbers, recordings and private paths.
+        [Report security concerns privately](https://github.com/adachi6k/CaptureMado/security/advisories/new).
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      description: Include the manufacturer and chipset if known. Omit serial numbers.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: CaptureMado and Windows versions
+      description: Include the app version or commit and the Windows version and build.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall result
+      options:
+        - Works
+        - Partially works
+        - Does not work
+    validations:
+      required: true
+  - type: textarea
+    id: video
+    attributes:
+      label: Video results
+      description: List tested resolutions, frame rates and pixel formats. Describe playback or enter Not tested.
+    validations:
+      required: true
+  - type: textarea
+    id: audio
+    attributes:
+      label: Audio results
+      description: Include sample rate, channel count and stereo correction if used. Describe playback or enter Not tested.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional observations
+      description: Include USB connection, driver, workarounds or MCP test results if relevant.

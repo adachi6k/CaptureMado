@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest a change to CaptureMado or its MCP tools.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Omit personal information, device serial numbers, recordings and private paths.
+        [Report security concerns privately](https://github.com/adachi6k/CaptureMado/security/advisories/new).
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe the workflow and where you run into difficulty.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested behavior
+      description: What would you like to see or control? For AI features, explain what should be shared and when.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+      description: How do you handle this today?
