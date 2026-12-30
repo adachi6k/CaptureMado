@@ -66,7 +66,7 @@ public sealed partial class MainWindow : Window
         Screen = new();
         SurfaceHost.Children.Add(Screen);
         started = true;
-        LegalLayer.Visibility = Off;
+        RestoreMonitorControls();
         Stage.Visibility = On;
         Panel.Visibility = On;
         _ = Task.Run(Listen);

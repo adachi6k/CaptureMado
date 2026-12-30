@@ -45,6 +45,11 @@ public sealed partial class MainWindow
     void ReturnFromAbout()
     {
         if (!started) { DisplayLegal(false); return; }
+        RestoreMonitorControls();
+    }
+
+    void RestoreMonitorControls()
+    {
         LegalLayer.Visibility = Off;
         MenuScroll.IsEnabled = true;
         Stage.IsHitTestVisible = true;
