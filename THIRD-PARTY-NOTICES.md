@@ -6,6 +6,8 @@ This inventory covers the CaptureMado 0.9.0 self-contained Windows x64 build. Ea
 
 Both executables use the [.NET runtime](https://github.com/dotnet/runtime). Each publish directory includes the MIT license and third-party notices from the selected `Microsoft.NETCore.App.Runtime.win-x64` pack under `licenses/dotnet/`. See the runtime pack entry in the corresponding `.deps.json` for its version.
 
+The runtime pack notice does not cover every Windows binary. Review the [Windows-specific .NET licensing information](https://github.com/dotnet/core/blob/main/license-information-windows.md) and the [.NET Library License](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm) for `coreclr.dll` before redistribution.
+
 The MCP server implements the protocol over standard input and output. The UI and audio dependencies below are specific to the monitor.
 
 ## Monitor dependencies
@@ -16,15 +18,15 @@ Paths below are relative to the published monitor's `licenses/` directory. The p
 | --- | --- |
 | NAudio.Core and NAudio.Wasapi 2.2.1 | Copyright 2020 Mark Heath. [MIT license](https://github.com/naudio/NAudio/blob/v2.2.1/license.txt), `NAudio-2.2.1.txt` |
 | System.Numerics.Tensors 9.0.0 | MIT license and third-party notices in `Tensors/` |
-| Microsoft.Web.WebView2 1.0.3179.45 | [SDK terms](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3179.45/License) and notices in `WebView2/` |
-| Microsoft.WindowsAppSDK 1.8.260921001 | [Microsoft terms](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/1.8.260921001/License) and notices in `WindowsAppSDK/` |
-| WindowsAppSDK.AI 1.8.79, Base 1.8.251216001, Foundation 1.8.260803002, InteractiveExperiences 1.8.260708001, Runtime 1.8.260921001 and WinUI 1.8.260803003 | Same license text as the main package in `WindowsAppSDK/` |
-| WindowsAppSDK.DWrite 1.8.25122902 and Widgets 1.8.251231004 | Shared terms in `DWrite-Widgets/` |
-| WindowsAppSDK.ML 1.8.2223 | Separate license and third-party notices in `WindowsAppSDK-ML/` |
+| Microsoft.Web.WebView2 1.0.3719.77 | [SDK terms](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3719.77/License) and notices in `WebView2/` |
+| Microsoft.WindowsAppSDK 2.7.2 | [Microsoft terms](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2/License) and notices in `WindowsAppSDK/` |
+| WindowsAppSDK.AI, Base, DWrite, Foundation, InteractiveExperiences, Runtime, Search, Widgets and WinUI 2.7.2 | Same license text as the main package in `WindowsAppSDK/`. The additional WinUI notice is in `WinUI/`. |
+| WindowsAppSDK.ML 2.7.2 | Separate license in `WindowsAppSDK-ML/` |
+| Microsoft.Windows.AI.MachineLearning 2.5.103 | Windows ML Runtime terms and third-party notices in `WindowsML-Runtime/` |
 | Microsoft.Graphics.Win2D 1.3.2 | The [upstream source license](https://github.com/microsoft/Win2D/blob/winappsdk/main/LICENSE.txt) is reproduced in `Win2D-source.txt`. See below for the [NuGet binaries](https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.3.2). |
 | Microsoft.Windows.SDK.NET.Ref 10.0.26100.57 in the reviewed build | [Windows SDK terms](https://learn.microsoft.com/en-us/legal/windows-sdk/license) and [redistributable list](https://learn.microsoft.com/en-us/legal/windows-sdk/redist). Check the actual version in the published build. |
 
-Build tools include Microsoft.Windows.SDK.BuildTools 10.0.26100.4654 and BuildTools.MSIX 1.7.20250829.1. The latter's SDK terms and notice are included for reference in `WindowsSDK-BuildTools-MSIX/`. This does not grant permission to redistribute the tools themselves.
+Build tools include Microsoft.Windows.SDK.BuildTools 10.0.26100.4654 and BuildTools.MSIX 1.7.251221100. The latter's SDK terms and notice are included for reference in `WindowsSDK-BuildTools-MSIX/`. This does not grant permission to redistribute the tools themselves.
 
 ## Before distributing binaries
 

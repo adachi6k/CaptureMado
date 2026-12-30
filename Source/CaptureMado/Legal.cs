@@ -15,7 +15,7 @@ public sealed partial class MainWindow
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CaptureMado"));
     static readonly string[] msTerms = {
         "COMPONENT-TERMS.txt", "licenses/WindowsAppSDK/license.txt",
-        "licenses/DWrite-Widgets/license.txt", "licenses/WindowsAppSDK-ML/license.txt",
+        "licenses/WindowsML-Runtime/license.txt", "licenses/WindowsAppSDK-ML/license.txt",
         "licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt", "licenses/WebView2/LICENSE.txt"
     };
 

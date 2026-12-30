@@ -1,5 +1,5 @@
 CaptureMado | 同梱コンポーネントの利用条件
-Bundled Microsoft components · Revision 1
+Bundled Microsoft components · Revision 2
 
 Microsoft 製の同梱部品は、CaptureMado の Windows 版の一部として、
 各部品に適用される Microsoft の利用条件に従って使用してください。
@@ -22,8 +22,8 @@ Microsoft 製の同梱部品は、CaptureMado の Windows 版の一部として�
    external end users to terms at least as protective as required by
    the applicable Microsoft licenses.
 
-Use the document selector above for the Windows App SDK, DWrite and
-Widgets, Windows ML, bundled SDK terms and WebView2 SDK license.
+Use the document selector above for the Windows App SDK, Windows ML
+and its runtime, bundled SDK terms and WebView2 SDK license.
 The external links open the Windows SDK terms and an archived copy of
 the Microsoft Win2D terms. The original Win2D package URL redirects.
 The archived copy is for reference pending confirmation of applicability.

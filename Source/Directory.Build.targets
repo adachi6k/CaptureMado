@@ -19,12 +19,13 @@
     <Error Condition="'@(_DotNetPack)' == ''" Text="Missing .NET runtime pack for self-contained publish." />
     <!-- Identical shared WindowsAppSDK terms are copied only once per variant. -->
     <ItemGroup Condition="'$(MSBuildProjectName)' == 'CaptureMado'">
-      <_AppTerm Include="microsoft.web.webview2\1.0.3179.45\LICENSE.txt;microsoft.web.webview2\1.0.3179.45\NOTICE.txt" Group="WebView2" />
+      <_AppTerm Include="microsoft.web.webview2\1.0.3719.77\LICENSE.txt;microsoft.web.webview2\1.0.3719.77\NOTICE.txt" Group="WebView2" />
       <_AppTerm Include="system.numerics.tensors\9.0.0\LICENSE.TXT;system.numerics.tensors\9.0.0\THIRD-PARTY-NOTICES.TXT" Group="Tensors" />
-      <_AppTerm Include="microsoft.windowsappsdk\1.8.260921001\license.txt;microsoft.windowsappsdk\1.8.260921001\NOTICE.txt" Group="WindowsAppSDK" />
-      <_AppTerm Include="microsoft.windowsappsdk.dwrite\1.8.25122902\license.txt" Group="DWrite-Widgets" />
-      <_AppTerm Include="microsoft.windowsappsdk.ml\1.8.2223\license.txt;microsoft.windowsappsdk.ml\1.8.2223\ThirdPartyNotices.txt" Group="WindowsAppSDK-ML" />
-      <_AppTerm Include="microsoft.windows.sdk.buildtools.msix\1.7.20250829.1\sdk_license.txt;microsoft.windows.sdk.buildtools.msix\1.7.20250829.1\NOTICE.txt" Group="WindowsSDK-BuildTools-MSIX" />
+      <_AppTerm Include="microsoft.windowsappsdk\2.7.2\license.txt;microsoft.windowsappsdk\2.7.2\NOTICE.txt" Group="WindowsAppSDK" />
+      <_AppTerm Include="microsoft.windowsappsdk.winui\2.7.2\NOTICE.txt" Group="WinUI" />
+      <_AppTerm Include="microsoft.windowsappsdk.ml\2.7.2\license.txt" Group="WindowsAppSDK-ML" />
+      <_AppTerm Include="microsoft.windows.ai.machinelearning\2.5.103\license.txt;microsoft.windows.ai.machinelearning\2.5.103\ThirdPartyNotices.txt" Group="WindowsML-Runtime" />
+      <_AppTerm Include="microsoft.windows.sdk.buildtools.msix\1.7.251221100\sdk_license.txt;microsoft.windows.sdk.buildtools.msix\1.7.251221100\NOTICE.txt" Group="WindowsSDK-BuildTools-MSIX" />
     </ItemGroup>
   </Target>
   <Target Name="BuildCaptureMadoNotices" AfterTargets="Build" DependsOnTargets="CollectCaptureMadoNotices">
