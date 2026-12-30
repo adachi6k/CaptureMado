@@ -54,3 +54,17 @@ Windows x64、.NET 10 SDK、NuGet接続を使用。CaptureMado フォルダー�
 
     dotnet publish Source/CaptureMado -c Release -o build/App
     dotnet publish Source/Bridge -c Release -o build/App/Mcp
+
+## ライセンス
+
+Copyright 2026 adachi6k
+
+CaptureMado 本体と MCP サーバーのソースコード、およびドキュメント本文には [Apache License 2.0](LICENSE) を適用します。
+
+以下の画像・アイコンはこのライセンスの対象外です。画像の利用条件は別途定めます。
+
+- `Brand/` 内の画像とアイコン
+- `Source/CaptureMado/App.ico`
+- `Source/CaptureMado/Goma.png`
+
+第三者のライブラリやランタイムには、それぞれのライセンスが適用されます。
