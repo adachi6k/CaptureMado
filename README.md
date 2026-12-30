@@ -54,6 +54,29 @@ dotnet publish Source/Bridge -c Release -o build/App/Mcp
 
 Keep the entire `App` folder together. The monitor works without the MCP server. Before distributing any binaries, read the [redistribution checklist](THIRD-PARTY-NOTICES.md#before-distributing-binaries).
 
+### Build a portable ZIP locally
+
+From the repository root on Windows x64, use PowerShell 7.2 or later with the .NET 10 SDK.
+
+```powershell
+pwsh -NoProfile -File .\scripts\New-Portable.ps1
+```
+
+Each run creates a new folder under `artifacts/portable/` containing a versioned ZIP and `SHA256SUMS.txt`. The script builds both executables, checks the bundled files and verifies each archived file against the build output. It does not sign, upload or release anything.
+
+In that output folder, verify the ZIP before extracting it.
+
+```powershell
+$expected, $zip = (Get-Content -LiteralPath .\SHA256SUMS.txt -Raw).Trim() -split '  ', 2
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
+    throw 'ZIP checksum mismatch'
+}
+```
+
+**SmartScreen:** The monitor and MCP server are unsigned. Windows may warn about an unrecognized app or unknown publisher after download. Verify the source and compare the checksum with a trusted copy before running the app. A matching checksum alone cannot prove publisher identity. Keep Windows protections enabled. See [Microsoft's SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation).
+
+Extract the entire folder and follow [PORTABLE.md](PORTABLE.md) for startup and MCP setup. Portable builds still use local application data for settings and consent.
+
 ## First launch and About
 
 Before the monitor scans devices or listens for MCP requests, review the bundled component terms. Select the checkbox and **Accept and start (同意して始める)** to continue, or **Exit (終了)** to quit without accepting. AI access remains off. The WinUI interface itself uses the Windows App SDK to display this screen.
