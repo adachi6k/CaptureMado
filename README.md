@@ -100,6 +100,16 @@ To check your setup, leave AI access off during playback and confirm all four to
 
 The monitor and bridge exchange data locally on demand. They do not continuously save video or audio. Frame and audio requests are separate. The client cannot enable access, control playback or retrieve past audio. Your AI client may transmit or retain the data it receives under its own settings and policies.
 
+## Live HDMI and MCP capture
+
+**Live HDMI monitoring.** Moving the pointer over the video reveals the input format and playback controls. Here, CaptureMado is displaying a 720p60 HDMI feed with 48 kHz stereo audio. AI access is off.
+
+![CaptureMado showing a moonlit game scene with the live input format above and playback controls below](docs/images/hdmi-live.jpg)
+
+**During an MCP request.** Codex requested five seconds of audio with `capture_audio`. The orange-red **AI capturing · Audio** badge stays visible after the controls fade. The title bar also shows the request. Click the badge to revoke access.
+
+![CaptureMado showing the orange-red AI capturing · Audio badge over the HDMI feed while Codex receives audio](docs/images/mcp-active.jpg)
+
 ## Artwork and licensing
 
 Copyright 2026 adachi6k
