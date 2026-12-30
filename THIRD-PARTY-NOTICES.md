@@ -1,32 +1,37 @@
-# CaptureMado の第三者コンポーネント
+# Third-party components in CaptureMado
 
-CaptureMado 2.1 の Windows x64 自己完結型ビルド用。各コンポーネントの権利と利用条件はそれぞれの権利者に帰属します。本書は参照先の一覧です。各原文が優先されます。
+This inventory covers the CaptureMado 2.1 self-contained Windows x64 build. Each component retains its own license. The original terms govern. This file is a guide to those terms and does not grant permission to redistribute third-party files.
 
-## 本体・MCP 共通
+## Monitor and MCP server
 
-- [.NET Runtime](https://github.com/dotnet/runtime)（Microsoft.NETCore.App.Runtime.win-x64）。発行時に選ばれたランタイムの MIT 本文と第三者通知を `licenses/dotnet/` に収録します。版は各実行ファイルに対応する `.deps.json` の runtimepack 項目に記録されます。
-- MCP は標準入出力を使う独自実装です。下表の UI・音声用ライブラリは MCP 単体の配布物には含まれません。
+Both executables use the [.NET runtime](https://github.com/dotnet/runtime). Each publish directory includes the MIT license and third-party notices from the selected `Microsoft.NETCore.App.Runtime.win-x64` pack under `licenses/dotnet/`. See the runtime pack entry in the corresponding `.deps.json` for its version.
 
-## モニター本体
+The MCP server implements the protocol over standard input and output. The UI and audio dependencies below are specific to the monitor.
 
-下記の保存先は発行フォルダーの `licenses/` からの相対パスです。NuGet パッケージの原文は発行時に復元済みパッケージからコピーします。
+## Monitor dependencies
 
-| コンポーネント | 条件・原文の場所 |
-|---|---|
-| NAudio.Core / NAudio.Wasapi 2.2.1 | Copyright 2020 Mark Heath。MIT。[v2.2.1 原文](https://github.com/naudio/NAudio/blob/v2.2.1/license.txt) と `NAudio-2.2.1.txt` |
-| System.Numerics.Tensors 9.0.0 | MIT と第三者通知。 `Tensors/` |
-| Microsoft.Web.WebView2 1.0.3179.45 | [SDK の利用条件](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3179.45/License)と通知。 `WebView2/` |
-| Microsoft.WindowsAppSDK 1.8.260921001 | [Microsoft の利用条件](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/1.8.260921001/License)と通知。 `WindowsAppSDK/` |
-| WindowsAppSDK.AI 1.8.79、Base 1.8.251216001、Foundation 1.8.260803002、InteractiveExperiences 1.8.260708001、Runtime 1.8.260921001、WinUI 1.8.260803003 | 本体と同一のライセンス原文は `WindowsAppSDK/` に集約。 |
-| WindowsAppSDK.DWrite 1.8.25122902、Widgets 1.8.251231004 | 共通の利用条件。 `DWrite-Widgets/` |
-| WindowsAppSDK.ML 1.8.2223 | 個別の利用条件と第三者通知。 `WindowsAppSDK-ML/` |
-| Microsoft.Graphics.Win2D 1.3.2 | [公開ソースの MIT 本文](https://github.com/microsoft/Win2D/blob/winappsdk/main/LICENSE.txt)を `Win2D-source.txt` に収録。[NuGet 配布版](https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.3.2)の条件については下記参照。 |
-| Microsoft.Windows.SDK.NET.Ref 10.0.26100.57（確認したビルド） | [Windows SDK の条件](https://aka.ms/WinSDKLicenseURL)。実際の版は発行結果で確認してください。 |
+Paths below are relative to the published monitor's `licenses/` directory. The publish target copies package notices from the restored NuGet packages. Identical texts are grouped together.
 
-ビルドに Microsoft.Windows.SDK.BuildTools 10.0.26100.4654 と BuildTools.MSIX 1.7.20250829.1 を使用します。後者の SDK 利用条件と通知は `WindowsSDK-BuildTools-MSIX/` に参考収録します。ツール一式の再配布許可を示すものではありません。
+| Component | Terms and location |
+| --- | --- |
+| NAudio.Core and NAudio.Wasapi 2.2.1 | Copyright 2020 Mark Heath. [MIT license](https://github.com/naudio/NAudio/blob/v2.2.1/license.txt), `NAudio-2.2.1.txt` |
+| System.Numerics.Tensors 9.0.0 | MIT license and third-party notices in `Tensors/` |
+| Microsoft.Web.WebView2 1.0.3179.45 | [SDK terms](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3179.45/License) and notices in `WebView2/` |
+| Microsoft.WindowsAppSDK 1.8.260921001 | [Microsoft terms](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/1.8.260921001/License) and notices in `WindowsAppSDK/` |
+| WindowsAppSDK.AI 1.8.79, Base 1.8.251216001, Foundation 1.8.260803002, InteractiveExperiences 1.8.260708001, Runtime 1.8.260921001 and WinUI 1.8.260803003 | Same license text as the main package in `WindowsAppSDK/` |
+| WindowsAppSDK.DWrite 1.8.25122902 and Widgets 1.8.251231004 | Shared terms in `DWrite-Widgets/` |
+| WindowsAppSDK.ML 1.8.2223 | Separate license and third-party notices in `WindowsAppSDK-ML/` |
+| Microsoft.Graphics.Win2D 1.3.2 | The [upstream source license](https://github.com/microsoft/Win2D/blob/winappsdk/main/LICENSE.txt) is reproduced in `Win2D-source.txt`. See below for the [NuGet binaries](https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.3.2). |
+| Microsoft.Windows.SDK.NET.Ref 10.0.26100.57 in the reviewed build | [Windows SDK terms](https://learn.microsoft.com/en-us/legal/windows-sdk/license) and [redistributable list](https://learn.microsoft.com/en-us/legal/windows-sdk/redist). Check the actual version in the published build. |
 
-## バイナリ公開前の確認
+Build tools include Microsoft.Windows.SDK.BuildTools 10.0.26100.4654 and BuildTools.MSIX 1.7.20250829.1. The latter's SDK terms and notice are included for reference in `WindowsSDK-BuildTools-MSIX/`. This does not grant permission to redistribute the tools themselves.
 
-1. Windows App SDK 利用条件第3節の再配布要件を確認し、再配布者・エンドユーザーに必要な条件と同意手段を整えてください。通知の添付だけでこの確認は完了しません。
-2. Win2D 1.3.2 のパッケージが指定する[ライセンス URL](https://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm)では、確認時に当該条件を取得できませんでした。公開ソースの MIT 表示だけで DLL の再配布可否を判断せず、配布元に条件を確認してから公開してください。
-3. 依存関係の更新時は、復元結果と発行フォルダーを照合し、本書と `Source/Directory.Build.targets` のパッケージ版・原文の所在を更新してください。空の出力先に発行し、本体と MCP の各フォルダーに通知を残してください。
+## Before distributing binaries
+
+**The current publish process packages notices. It does not obtain acceptance of terms.** Check the following before distributing a monitor ZIP, including an unmodified mirror.
+
+1. **Win2D.** The 1.3.2 package metadata points to a [legacy Microsoft URL](https://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm) that now redirects elsewhere. Section 2(a) of the [archived Microsoft Win2D terms](https://web.archive.org/web/20250313073221/http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm) permits conditional object-code distribution with Windows applications. Confirm that these terms apply to the shipped `Microsoft.Graphics.Canvas.dll` and `Microsoft.Graphics.Canvas.Interop.dll`. The source MIT notice alone does not establish that point.
+2. **Windows App SDK.** Review section 3 of the bundled terms and the separate component terms. The package permits redistribution of files it places alongside the application, subject to conditions that also apply to self-contained builds.
+3. **Windows SDK.** Check section 2(a) and the REDIST list separately for `Microsoft.Windows.SDK.NET.dll` and `WinRT.Runtime.dll`. Verify the files against the relevant SDK version.
+4. **Acceptance and notices.** Review the requirements for substantial application functionality, copyright display, preservation of notices, indemnification and distribution restrictions. Require external end users and distributors to agree to appropriately protective terms for the Microsoft components. Address distributors who may never run the program. Keep these terms separate from the Apache-2.0 grant for CaptureMado's own code. Confirm the applicable terms and acceptance process before release.
+5. **Updates.** After dependency changes, compare restored packages with the published files. Update this inventory and the package paths in `Source/Directory.Build.targets`. Publish to an empty directory and check the notices in both output folders.

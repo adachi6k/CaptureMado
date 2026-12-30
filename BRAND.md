@@ -1,32 +1,37 @@
-# CaptureMado と goma君の利用ガイド
+# CaptureMado brand and mascot guidelines
 
-CaptureMado はプロジェクト名、goma君はバイザーとヘッドホンを着けたマスコットです。このガイドでは、公式版と派生版を見分けられるように、名称と画像を使える範囲を定めます。
+CaptureMado is the project name. Goma (goma君) is the seated mascot wearing a visor and headphones. These guidelines help people distinguish the original project from independent products.
 
-## 対象
+## Scope
 
-- CaptureMado、goma君の名称やロゴを製品の識別に使う場合
-- `Brand/` の原画・SVG・プレビュー・アイコン、`Source/CaptureMado/App.ico`、`Source/CaptureMado/Goma.png`、およびそれらを組み込んだアイコンや表示画像。本体と MCP の両方が対象です。
+These guidelines cover the use of CaptureMado and Goma as product identifiers, including logos and the following artwork.
 
-画像は Apache License 2.0 の対象外です。このガイドは、管理者が許諾できる権利の範囲で適用します。コード・文書本文の利用条件、Apache License 2.0 第6条に基づく出所の説明、法令や第三者のライセンスで認められる利用を制限しません。
+- Original images, SVGs, previews and icons in `Brand/`
+- `Source/CaptureMado/App.ico` and `Source/CaptureMado/Goma.png`
+- Copies embedded in the monitor and MCP executables or displayed by the app
 
-## 個別の許可なくできること
+The artwork is outside the Apache License 2.0 grant. These permissions apply only to rights the maintainer can grant. They do not narrow the license for code or documentation text, limit descriptions of origin under section 6 of Apache License 2.0, or restrict rights granted by law or third-party licenses.
 
-| 用途 | 条件 |
-|---|---|
-| 個人・組織での利用、ビルド、改修、テスト | 内部利用のために画像をそのまま組み込めます。 |
-| 開発用フォーク、ソースのミラー、変更提案 | 元の画像と本ガイドを保持できます。公式版と誤認されないよう、派生元と変更の有無を明記してください。 |
-| 無改変の公式配布物の再配布 | 有償・無償を問いません。公式配布物を一式で保持し、入手元と再配布者を明示してください。第三者の配布条件も確認してください。 |
-| 無変更のソースから自分でビルドしたものの配布 | 画像をそのまま利用できます。独自ビルドであることと元の版を明記し、公式署名済みなどと表示しないでください。 |
-| 紹介記事、動画、授業、レビュー、障害報告 | 製品を示す目的で名称・画像・スクリーンショットを使用できます。掲載のための拡大縮小、余白の調整、形式変換が可能です。映り込む映像や個人情報は別途確認してください。 |
+## Uses that do not need separate permission
 
-## 派生版を配布するとき
+| Use | Conditions |
+| --- | --- |
+| Personal or organizational use, builds, changes and testing | You may keep the original artwork in internal builds. |
+| Development forks, source mirrors and proposed changes | You may keep the original images and these guidelines. Identify the upstream project, disclose changes and distinguish your copy from an official release. |
+| Redistribution of an unmodified official package | You may distribute the complete original package free of charge or for a fee. Identify the source and the distributor. Follow the applicable third-party terms. |
+| Distribution of your own build from unchanged source | You may use the original artwork. Identify the source version and label it as your own build. Do not present it as officially signed. |
+| Reviews, articles, videos, classes and bug reports | You may use the names, artwork and screenshots to identify the product. Resizing, changing margins and converting formats for publication are fine. Check captured content and personal information separately. |
 
-改変したアプリや MCP を製品として配布する場合は、独自の製品名・アイコン・マスコットを使用してください。例えば「CaptureMado をベースにした非公式版」と説明できます。互換性のための技術的な識別子や著作権表示まで変更する必要はありません。
+These permissions cover the brand only. For binary redistribution, retain the supplied license files, notices, these guidelines and the `licenses/` directory. Review [third-party distribution requirements](THIRD-PARTY-NOTICES.md#before-distributing-binaries) before shipping.
 
-本体の起動画面とウィンドウ、MCP 実行ファイルの埋め込みアイコンを確認してください。両プロジェクトが同じ `App.ico` を参照します。画像ファイルを差し替えて両方を再ビルドし、配布物や紹介ページに公式画像が残っていないか確認してください。
+## Distributing a modified product
 
-## 事前に相談してほしいこと
+Use your own product name, icon and mascot when distributing a modified monitor or MCP server as a product. You may describe it as “an unofficial build based on CaptureMado.” Keep copyright notices and any technical identifiers needed for compatibility.
 
-他製品のロゴやマスコットへの転用、画像素材としての単独配布、改変したキャラクターの公開、グッズの製造・販売、公式の提携・推奨を示す用途には、事前に書面で許可を得てください。利用目的、掲載先、対象画像、変更内容を添えて [管理者 adachi6k](https://github.com/adachi6k) にご相談ください。
+Both projects embed the same `App.ico`. Replace the artwork, rebuild both projects and check the start screen, window icon, MCP executable, distribution files and product page.
 
-配布時には `LICENSE`、`NOTICE`、本ガイド、`THIRD-PARTY-NOTICES.md`、同梱の `licenses/` を保持してください。
+## Ask first
+
+Get written permission before using the artwork as another product's logo or mascot, distributing it as standalone artwork, publishing a modified character, making or selling merchandise, or claiming an official partnership or endorsement.
+
+Contact [adachi6k](https://github.com/adachi6k) with the intended use, publication channel, artwork and proposed changes.
