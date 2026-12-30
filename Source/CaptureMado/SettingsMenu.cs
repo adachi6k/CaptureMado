@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         Inputs.Children.Add(Item("\uE7F4", "画質", quality, () => Page("画質", Format)));
         Inputs.Children.Add(Item("\uE767", "音声", audio, () => Page("音声", Microphone)));
         More.Children.Add(Item("\uE9E9", "詳細設定", "", () => Page("詳細設定", null)));
+        More.Children.Add(Item("\uE946", "About", "", ShowAbout));
     }
     void Page(string name, ComboBox? selector)
     {

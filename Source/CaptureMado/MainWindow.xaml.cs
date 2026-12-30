@@ -47,26 +47,35 @@ public sealed partial class MainWindow : Window
     readonly bool verify = Environment.GetCommandLineArgs().Contains("--verify");
     readonly string report = Path.Combine(AppContext.BaseDirectory, "verify.txt");
     void Log(string s) { if (verify) File.AppendAllText(report, DateTime.Now.ToString("HH:mm:ss.fff") + " " + s + Environment.NewLine); }
-    readonly Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel Screen = new();
+    Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel? Screen;
     public MainWindow()
     {
-        InitializeComponent(); SurfaceHost.Children.Add(Screen); AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
-        _ = Task.Run(Listen);
+        InitializeComponent(); AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
+
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         int w = Math.Min(1280, Math.Min(area.Width * 9 / 10, (area.Height - 90) * 16 / 9));
         AppWindow.ResizeClient(new SizeInt32(w, w * 9 / 16));
         AppWindow.Move(new PointInt32(area.X + (area.Width - AppWindow.Size.Width) / 2, area.Y + (area.Height - AppWindow.Size.Height) / 2));
         Root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(Keys), true);
-        Root.Loaded += async (_, _) =>
-        {
-            if (verify) File.WriteAllText(report, "CaptureMado hardware test\n");
-            Log($"client {AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height}");
-            tick.Tick += Tick; tick.Start();
-            await Scan();
-            if (verify) await Test();
-            else if (Environment.GetCommandLineArgs().Contains("--play") && Camera.SelectedIndex >= 0) await Run();
-        };
+        Root.Loaded += CheckTerms;
         Closed += (_, _) => { closed = true; appLife.Cancel(); tick.Stop(); Release(); gpu?.Dispose(); };
+    }
+    async Task StartMonitor()
+    {
+        if (started || closed) return;
+        Screen = new();
+        SurfaceHost.Children.Add(Screen);
+        started = true;
+        LegalLayer.Visibility = Off;
+        Stage.Visibility = On;
+        Panel.Visibility = On;
+        _ = Task.Run(Listen);
+        if (verify) File.WriteAllText(report, "CaptureMado hardware test\n");
+        Log($"client {AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height}");
+        tick.Tick += Tick; tick.Start();
+        await Scan();
+        if (verify) await Test();
+        else if (Environment.GetCommandLineArgs().Contains("--play") && Camera.SelectedIndex >= 0) await Run();
     }
     void Release()
     {
@@ -77,7 +86,8 @@ public sealed partial class MainWindow : Window
         if (old != null) { old.FrameArrived -= Arrived; old.Dispose(); }
         sound?.Dispose(); sound = null;
         source = null; capture?.Dispose(); capture = null;
-        Screen.SwapChain = null; chain?.Dispose(); chain = null; still?.Dispose(); still = null;
+        if (Screen != null) Screen.SwapChain = null;
+        chain?.Dispose(); chain = null; still?.Dispose(); still = null;
         Hud.Visibility = Off; paused = false;
     }
     void Error(string s) { Message.Text = s; Message.Visibility = s == "" ? Off : On; if (s != "") Log(s); }
@@ -168,7 +178,7 @@ public sealed partial class MainWindow : Window
             Fit();
             still = new CanvasRenderTarget(gpu, choice.VideoFormat.Width, choice.VideoFormat.Height, 96, Windows.Graphics.DirectX.DirectXPixelFormat.B8G8R8A8UIntNormalized, CanvasAlphaMode.Ignore);
             chain = new CanvasSwapChain(gpu, (float)Stage.Width, (float)Stage.Height, 96);
-            Screen.SwapChain = chain;
+            Screen!.SwapChain = chain;
             reader = await capture!.CreateFrameReaderAsync(source, MediaEncodingSubtypes.Bgra8);
             reader.AcquisitionMode = MediaFrameReaderAcquisitionMode.Realtime;
             reader.FrameArrived += Arrived;
@@ -306,7 +316,19 @@ public sealed partial class MainWindow : Window
     }
     void Keys(object s, KeyRoutedEventArgs e)
     {
-        if (e.Handled || e.KeyStatus.WasKeyDown || reader == null) return;
+        if (e.Handled || e.KeyStatus.WasKeyDown) return;
+        if (LegalLayer.Visibility == On || ReaderLayer.Visibility == On)
+        {
+            if (e.Key == VirtualKey.Escape)
+            {
+                if (ReaderLayer.Visibility == On) CloseDocument(s, e);
+                else if (about) ReturnFromAbout();
+                else Close();
+                e.Handled = true;
+            }
+            return;
+        }
+        if (!started || reader == null) return;
         if (e.Key == VirtualKey.Escape) { if (SubList.Visibility == On) Menu(true); else if (Panel.Visibility == On) Menu(false); else if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) Full(null, null); }
         else if (Panel.Visibility == On) return;
         else if (e.Key == VirtualKey.M) Mute(null, null);

@@ -28,7 +28,7 @@ Build tools include Microsoft.Windows.SDK.BuildTools 10.0.26100.4654 and BuildTo
 
 ## Before distributing binaries
 
-**The current publish process packages notices. It does not obtain acceptance of terms.** Check the following before distributing a monitor ZIP, including an unmodified mirror.
+The monitor presents `COMPONENT-TERMS.txt` and linked terms on first use, before device discovery. The WinUI runtime is already loaded at this point. This local step does not cover distributors who never run the app or establish compliance on its own. Check the following before distributing a monitor ZIP, including an unmodified mirror.
 
 1. **Win2D.** The 1.3.2 package metadata points to a [legacy Microsoft URL](https://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm) that now redirects elsewhere. Section 2(a) of the [archived Microsoft Win2D terms](https://web.archive.org/web/20250313073221/http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm) permits conditional object-code distribution with Windows applications. Confirm that these terms apply to the shipped `Microsoft.Graphics.Canvas.dll` and `Microsoft.Graphics.Canvas.Interop.dll`. The source MIT notice alone does not establish that point.
 2. **Windows App SDK.** Review section 3 of the bundled terms and the separate component terms. The package permits redistribution of files it places alongside the application, subject to conditions that also apply to self-contained builds.

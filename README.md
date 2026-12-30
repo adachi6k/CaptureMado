@@ -18,6 +18,14 @@ dotnet publish Source/Bridge -c Release -o build/App/Mcp
 
 Keep the entire `App` folder together. The monitor works without the MCP server. Before distributing any binaries, read the [redistribution checklist](THIRD-PARTY-NOTICES.md#before-distributing-binaries).
 
+## First launch and About
+
+Before the monitor scans devices or listens for MCP requests, review the bundled component terms. Select the checkbox and **Accept and start (同意して始める)** to continue, or **Exit (終了)** to quit without saving. AI access remains off. The WinUI interface itself uses the Windows App SDK to display this screen.
+
+The monitor saves a fingerprint of the agreement revision and bundled terms in `%LOCALAPPDATA%\CaptureMado\terms.accepted` for this Windows user. It asks again if the record is absent or the covered text changes. The app does not send the record anywhere. The standalone MCP bridge cannot enable the monitor.
+
+Use the **ⓘ** button on the welcome or input screen, or **Settings → About** during playback, to view the version, component terms, Apache license, third-party notices and brand guidelines. Select a document from the drop-down. External references open in your browser. Press **Esc** to return.
+
 ## Monitor an input
 
 1. Close other apps using the device. CaptureMado can open a device named `USB Video` in exclusive mode at startup to list its formats, even before playback.
