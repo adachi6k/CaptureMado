@@ -30,6 +30,10 @@
    </Grid>
   </Grid>
  </Grid>
+ <Border x:Name="AudioWarning" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+         Margin="16,0,16,62" Padding="12,7" CornerRadius="8" Background="#CF151517" IsHitTestVisible="False">
+  <TextBlock x:Name="AudioWarningText" Foreground="#FFCB9F" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+ </Border>
  <Grid x:Name="Welcome" IsHitTestVisible="False">
   <Grid.Background>
    <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">

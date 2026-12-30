@@ -3,8 +3,16 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using System;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 
 namespace CaptureMado;
+
+enum AudioSide { Input, Output }
+
+sealed class AudioFailure(AudioSide side, Exception? cause) : Exception(side.ToString(), cause)
+{
+    public AudioSide Side => side;
+}
 
 sealed partial class MonitorAudio : IDisposable
 {
@@ -20,29 +28,36 @@ sealed partial class MonitorAudio : IDisposable
     public double PairDiff, NextDiff;
     float previous;
     public float Gain { get => level.Volume; set => level.Volume = value; }
-    public event Action<string>? Failure;
+    readonly TaskCompletionSource<AudioFailure> stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    public Task<AudioFailure> Stopped => stopped.Task;
     volatile bool closed;
-    public MonitorAudio(string id, float gain, bool fix)
+    public MonitorAudio(string id, bool fix)
     {
-        using var devices = new MMDeviceEnumerator();
-        device = devices.GetDevice(id);
-        input = new WasapiCapture(device, true, 30);
-        output = new WasapiOut(AudioClientShareMode.Shared, true, 40);
+        var side = AudioSide.Input;
         try
         {
+            using var devices = new MMDeviceEnumerator();
+            device = devices.GetDevice(id);
+            input = new WasapiCapture(device, true, 30);
             var wf = input.WaveFormat;
             corrected = fix && wf.SampleRate == 96000 && wf.Channels == 1 && wf.BitsPerSample == 32 && wf.Encoding == WaveFormatEncoding.IeeeFloat;
             // MS2109 exposes alternating stereo samples in one 96 kHz stream.
             if (corrected) wf = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
             buffer = new BufferedWaveProvider(wf) { BufferDuration = TimeSpan.FromMilliseconds(300), DiscardOnBufferOverflow = true };
-            level = new VolumeSampleProvider(buffer.ToSampleProvider()) { Volume = gain };
+            // Stay silent until the UI confirms that this session is still current.
+            level = new VolumeSampleProvider(buffer.ToSampleProvider()) { Volume = 0 };
+            side = AudioSide.Output;
+            output = new WasapiOut(AudioClientShareMode.Shared, true, 40);
             output.Init(level);
             input.DataAvailable += Receive;
-            input.RecordingStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? Ui.AudioStopped); };
-            output.PlaybackStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? Ui.OutputStopped); };
-            input.StartRecording(); output.Play();
+            input.RecordingStopped += (_, e) => stopped.TrySetResult(new(AudioSide.Input, e.Exception));
+            output.PlaybackStopped += (_, e) => stopped.TrySetResult(new(AudioSide.Output, e.Exception));
+            side = AudioSide.Input;
+            input.StartRecording();
+            side = AudioSide.Output;
+            output.Play();
         }
-        catch { Dispose(); throw; }
+        catch (Exception e) { Dispose(); throw new AudioFailure(side, e); }
     }
     void Receive(object? sender, WaveInEventArgs e)
     {
@@ -74,6 +89,17 @@ sealed partial class MonitorAudio : IDisposable
     }
     public void Dispose()
     {
-        closed = true; CancelRequest(); input.DataAvailable -= Receive; input.Dispose(); output.Dispose(); device.Dispose();
+        closed = true;
+        CancelRequest();
+        if (input != null) input.DataAvailable -= Receive;
+        // Invalidated endpoints can also fail during teardown. Always release both sides.
+        ReleaseDevice(input);
+        ReleaseDevice(output);
+        ReleaseDevice(device);
+    }
+    static void ReleaseDevice(IDisposable? item)
+    {
+        try { item?.Dispose(); }
+        catch (Exception e) { System.Diagnostics.Debug.WriteLine(e); }
     }
 }

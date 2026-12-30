@@ -84,7 +84,7 @@ public sealed partial class MainWindow : Window
 
         var old = reader; reader = null;
         if (old != null) { old.FrameArrived -= Arrived; old.Dispose(); }
-        sound?.Dispose(); sound = null;
+        StopAudio();
         source = null; capture?.Dispose(); capture = null;
         if (Screen != null) Screen.SwapChain = null;
         chain?.Dispose(); chain = null; still?.Dispose(); still = null;
@@ -185,19 +185,8 @@ public sealed partial class MainWindow : Window
             shown = reported = received = 0; lastRate = lastFrame = Now;
             var status = await reader.StartAsync();
             if (status != MediaFrameReaderStartStatus.Success) throw new Exception(Ui.NoVideo + status);
-            string warning = "";
-            if (Microphone.SelectedIndex > 0)
-            {
-                try
-                {
-                    Log("audio " + Microphone.SelectedItem);
-                    sound = new MonitorAudio(audioIds[Microphone.SelectedIndex], Gain, Stereo.Visibility == On && Stereo.IsChecked == true && Microphone.SelectedItem.ToString()!.Contains("USB Digital Audio", StringComparison.OrdinalIgnoreCase));
-                    var current = sound;
-                    sound.Failure += s => DispatcherQueue.TryEnqueue(() => { if (sound == current) { Menu(true); Error(s); } });
-                }
-                catch (Exception e) { warning = Ui.NoSound + e.Message; Log(e.ToString()); }
-            }
-            Log(sound?.Description ?? "no audio"); fps = ""; Update(); Menu(warning != ""); Error(warning);
+            StartAudio();
+            fps = ""; Update(); Menu(false);
         }
         catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error(Ui.CannotOpen + e.Message); }
         finally { Lock(false); }
@@ -343,6 +332,7 @@ public sealed partial class MainWindow : Window
         if (Environment.GetCommandLineArgs().Contains("--720")) Format.SelectedIndex = formats.FindIndex(f => f.VideoFormat.Width == 1280 && f.VideoFormat.Height == 720 && Rate(f) > 59);
         await Run();
         if (reader == null) { Close(); return; }
+        if (Environment.GetCommandLineArgs().Contains("--verify-audio")) { await VerifyAudio(); return; }
         for (int i = 0; i < 8; i++)
         {
             await Task.Delay(1000); if (closed) return; if (reader == null) { Close(); return; }

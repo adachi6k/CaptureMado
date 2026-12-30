@@ -75,12 +75,11 @@ internal static class Ui
     internal static string SelectSource => Japanese ? "映像入力を選択してください。機器が表示されない場合は再検出してください。" : "Select a video source. If it is missing, rescan devices.";
     internal static string NoModes => Japanese ? "対応する映像モードがありません。" : "No supported video formats were found.";
     internal static string NoVideo => Japanese ? "映像の開始に失敗しました " : "Could not start video. ";
-    internal static string NoSound => Japanese ? "音声を開始できません。" : "Could not start audio. ";
     internal static string CannotOpen => Japanese ? "入力を開けません。ほかのアプリの使用状況と入力モードを確認してください。 " : "Cannot open the input. Close other apps using the device and check the format. ";
     internal static string DisplayFailed => Japanese ? "映像の表示に失敗しました。" : "Could not display video. ";
     internal static string VideoStopped => Japanese ? "映像が停止しました。接続を確認して再検出してください。" : "Video stopped. Check the connection and rescan.";
-    internal static string AudioStopped => Japanese ? "音声入力が停止しました" : "Audio input stopped.";
-    internal static string OutputStopped => Japanese ? "音声出力が停止しました" : "Audio output stopped.";
+    internal static string InputRetry => Japanese ? "音声入力が使えません。選択した機器に再接続しています…" : "Audio input unavailable. Reconnecting to the selected device…";
+    internal static string OutputRetry => Japanese ? "音声出力が使えません。既定の再生機器に再接続しています…" : "Audio output unavailable. Reconnecting to the default playback device…";
     internal static string TermsMissing => Japanese ? "利用条件を読み込めません。配布フォルダーの内容を確認してください。" : "Could not read the terms. Check the application folder.";
     internal static string RecordError => Japanese ? "同意の記録を読み込めません。保存先を確認してください。" : "Could not read your acceptance record. Check the settings folder.";
     internal static string Before => Japanese ? "ご利用にあたって" : "Before you start";

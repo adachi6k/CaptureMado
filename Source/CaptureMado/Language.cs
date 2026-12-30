@@ -38,6 +38,7 @@ public sealed partial class MainWindow
         bool noDevice = Message.Text == Ui.SelectSource;
         bool saved = Ui.Set(code);
         ApplyLanguage();
+        RefreshAudioWarning();
         if (noDevice) Error(Ui.SelectSource);
         if (Microphone.Items.Count > 0)
         {

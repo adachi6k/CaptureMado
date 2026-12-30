@@ -6,9 +6,9 @@
 
 Monitor HDMI video and audio on Windows while Codex or another compatible AI assistant checks the same output. CaptureMado’s local **Model Context Protocol (MCP)** server gives the assistant a way to request a frame, a short audio clip or channel levels as you work on the code.
 
-**[Download CaptureMado v0.9.1 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.1/CaptureMado-v0.9.1-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
+**[Download CaptureMado v0.9.2 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.2/CaptureMado-v0.9.2-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
 
-[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.1) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.1/SHA256SUMS.txt) · [Build from source](#build-from-source)
+[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.2) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.2/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 ## Quick start
 
@@ -107,6 +107,14 @@ Use the **ⓘ** button on the welcome or input screen, or **Settings → About (
 4. Open the gear menu to change inputs. Changes apply immediately. Use **Advanced (詳細設定)** to rescan, disconnect or adjust stereo correction on supported MS2109 devices. Press the back arrow or **Esc** to leave a submenu.
 
 The monitor plays one input at a time. For example, a tested MS2109 setup uses `USB Video`, 1280 × 720 at 60 fps and `USB Digital Audio`. Other devices may offer different formats.
+
+### Automatic audio recovery
+
+If audio stops, the overlay identifies the affected input or output. CaptureMado keeps video open and retries audio after 1, 2, 4 and then 8 seconds between attempts. It uses the selected input device ID and the current Windows default playback device. Volume, mute and hold are preserved. Audio failure clears AI access.
+
+If a device returns with a different ID, rescan and select it again. Unplugging a combined USB capture card can interrupt video as well.
+
+For a local hardware check, run `CaptureMado.exe --verify --verify-audio --720` from a writable build folder with a compatible USB capture device. This test stops each audio stream in turn, checks video progress and audio recovery, and writes results to `verify.txt` beside the monitor executable. It exits automatically.
 
 ## Connect Codex
 
