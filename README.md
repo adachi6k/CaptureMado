@@ -4,7 +4,13 @@
 
 CaptureMado is a Windows x64 video and audio monitor for USB capture devices. Watch an HDMI source in a window or full screen. An optional local MCP server lets an AI assistant inspect a frame or listen to a short sample **only while you allow access**.
 
-The current interface is in Japanese. The steps below include the labels you will see on screen.
+## Interface language
+
+The app follows the Windows UI language by default. Japanese Windows uses Japanese. Other languages fall back to English. Use the language menu on the welcome, input or About screen, or **Settings → Language (設定 → 言語)** during playback. Choose **日本語**, **English** or **Use Windows language (Windows に合わせる)**. The change takes effect immediately and is remembered for this Windows user.
+
+Device names and operating system error details may use the language of Windows or the driver. License texts and project documents retain their original wording. Changing the interface language does not reset consent or grant AI access.
+
+See the [privacy notice](PRIVACY.md) for local data and retention and the [security policy](SECURITY.md) for the trust model and private reporting instructions. Both documents are available under **About → Privacy and security**.
 
 ## Build from source
 
@@ -20,11 +26,11 @@ Keep the entire `App` folder together. The monitor works without the MCP server.
 
 ## First launch and About
 
-Before the monitor scans devices or listens for MCP requests, review the bundled component terms. Select the checkbox and **Accept and start (同意して始める)** to continue, or **Exit (終了)** to quit without saving. AI access remains off. The WinUI interface itself uses the Windows App SDK to display this screen.
+Before the monitor scans devices or listens for MCP requests, review the bundled component terms. Select the checkbox and **Accept and start (同意して始める)** to continue, or **Exit (終了)** to quit without accepting. AI access remains off. The WinUI interface itself uses the Windows App SDK to display this screen.
 
 The monitor saves a fingerprint of the agreement revision and bundled terms in `%LOCALAPPDATA%\CaptureMado\terms.accepted` for this Windows user. It asks again if the record is absent or the covered text changes. The app does not send the record anywhere. The standalone MCP bridge cannot enable the monitor.
 
-Use the **ⓘ** button on the welcome or input screen, or **Settings → About** during playback, to view the version, component terms, Apache license, third-party notices and brand guidelines. Select a document from the drop-down. External references open in your browser. Press **Esc** to return.
+Use the **ⓘ** button on the welcome or input screen, or **Settings → About (設定 → このアプリについて)** during playback, to view the version, component terms, Apache license, third-party notices, brand guidelines and privacy and security documents. Select a document from the drop-down. External references open in your browser. Press **Esc** to return.
 
 ## Monitor an input
 

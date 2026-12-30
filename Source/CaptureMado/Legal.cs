@@ -29,8 +29,8 @@ public sealed partial class MainWindow
         }
         catch (Exception) when (!started)
         {
-            TermsError.Text = fingerprint == "" ? "利用条件を読み込めません。配布フォルダーの内容を確認してください。" :
-                "同意の記録を読み込めません。保存先を確認してください。";
+            TermsError.Text = fingerprint == "" ? Ui.TermsMissing :
+                Ui.RecordError;
             TermsError.Visibility = On;
         }
         DisplayLegal(false);
@@ -64,24 +64,26 @@ public sealed partial class MainWindow
         LegalLayer.Visibility = On;
         LegalKicker.Text = info ? "ABOUT" : "WELCOME";
         var version = typeof(MainWindow).Assembly.GetName().Version!;
-        LegalVersion.Text = info ? $"Version {version.ToString(3)}   ·   Windows x64" : "ご利用にあたって";
+        LegalVersion.Text = info ? $"Version {version.ToString(3)}   ·   Windows x64" : Ui.Before;
         LegalSummary.Text = info
-            ? "映像と音声をモニターし、必要なときだけ MCP 経由で AI に共有できます。"
-            : "同梱コンポーネントの利用条件をご確認ください。\nAI アクセスは初期設定でオフです。設定から別途許可できます。";
+            ? Ui.Summary
+            : Ui.Review;
         LegalIcon.Glyph = info ? "\uE711" : "\uE946";
-        string nav = info ? "閉じる" : "About";
+        string nav = info ? Ui.Close : Ui.About;
         ToolTipService.SetToolTip(LegalNav, nav);
         AutomationProperties.SetName(LegalNav, nav);
         ConsentActions.Visibility = info ? Off : On;
         AboutFooter.Visibility = info ? On : Off;
         LegalRows.Children.Clear();
-        LegalRows.Children.Add(Item("\uE8D7", "同梱コンポーネントの利用条件", "Microsoft", () =>
-            ShowDocuments("同梱コンポーネントの利用条件", msTerms)));
-        LegalRows.Children.Add(Item("\uE943", "ソフトウェアライセンス", "Apache 2.0", () =>
-            ShowDocuments("ソフトウェアライセンス", new[] { "LICENSE", "NOTICE" })));
-        LegalRows.Children.Add(Item("\uE8FD", "第三者ライセンスと通知", "", ShowNotices));
-        if (info) LegalRows.Children.Add(Item("\uE91B", "goma君とブランドの利用ガイド", "", () =>
-            ShowDocuments("ブランドの利用ガイド", new[] { "BRAND.md" })));
+        LegalRows.Children.Add(Item("\uE8D7", Ui.Terms, "Microsoft", () =>
+            ShowDocuments(Ui.Terms, msTerms)));
+        LegalRows.Children.Add(Item("\uE943", Ui.Software, "Apache 2.0", () =>
+            ShowDocuments(Ui.Software, new[] { "LICENSE", "NOTICE" })));
+        LegalRows.Children.Add(Item("\uE8FD", Ui.Notices, "", ShowNotices));
+        if (info) LegalRows.Children.Add(Item("\uE91B", Ui.Brand, "", () =>
+            ShowDocuments(Ui.BrandGuide, new[] { "BRAND.md" })));
+        if (info) LegalRows.Children.Add(Item("\uE72E", Ui.Privacy, "", () =>
+            ShowDocuments(Ui.Privacy, new[] { "PRIVACY.md", "SECURITY.md" })));
         LegalScroll.ChangeView(null, 0, null, true);
         LegalNav.Focus(FocusState.Programmatic);
     }
@@ -97,7 +99,7 @@ public sealed partial class MainWindow
             if (fingerprint != ConsentRecord.Fingerprint(AppContext.BaseDirectory, msTerms))
             {
                 AcceptBox.IsChecked = false;
-                TermsError.Text = "利用条件が変更されました。アプリを再起動してください。";
+                TermsError.Text = Ui.Changed;
                 TermsError.Visibility = On;
                 return;
             }
@@ -105,7 +107,7 @@ public sealed partial class MainWindow
         }
         catch
         {
-            TermsError.Text = "利用条件の確認または同意の保存ができません。ファイルと保存先を確認してください。";
+            TermsError.Text = Ui.SaveError;
             TermsError.Visibility = On;
             return;
         }
@@ -123,7 +125,7 @@ public sealed partial class MainWindow
         }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
-        ShowDocuments("第三者ライセンスと通知", files.ToArray());
+        ShowDocuments(Ui.Notices, files.ToArray());
     }
     void ShowDocuments(string title, string[] docs)
     {
@@ -139,7 +141,7 @@ public sealed partial class MainWindow
         if (DocChoice.SelectedItem is not string file) return;
         ArchiveLink.Visibility = SdkLink.Visibility = file == msTerms[0] ? On : Off;
         try { DocBody.Text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)); }
-        catch { DocBody.Text = "文書を読み込めません。配布フォルダーを確認してください。"; }
+        catch { DocBody.Text = Ui.ReadError; }
         DocScroll.ChangeView(null, 0, null, true);
     }
     void CloseDocument(object sender, RoutedEventArgs e)

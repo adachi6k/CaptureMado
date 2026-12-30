@@ -19,6 +19,8 @@ public sealed partial class MainWindow
     readonly CancellationTokenSource appLife = new();
     CancellationTokenSource? permission;
     bool recording;
+    int badgeOp;
+    string CaptureKind => badgeOp == 1 ? Ui.Video : badgeOp == 2 ? Ui.Audio : Ui.Level;
     long badgeUntil;
     DateTimeOffset? lastAccess;
     bool Access => permission != null;
@@ -39,7 +41,7 @@ public sealed partial class MainWindow
     void Deny(object sender, RoutedEventArgs e) => Revoke();
     void IdleBadge()
     {
-        Title = "CaptureMado"; AiText.Text = "●  AI 許可中   ×";
+        Title = "CaptureMado"; AiText.Text = Ui.AiAllowed;
         AiBadge.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(235, 12, 77, 70));
     }
     void Mark(string label)
@@ -96,10 +98,10 @@ public sealed partial class MainWindow
         if (op != 1 && (paused || sound == null)) return new(Fail("Audio unavailable during hold or without audio input"), default);
         if (op == 1 && (shown == 0 || bytes == null || (!paused && Now - lastFrame > 1500))) return new(Fail("No fresh video frame"), default);
         recording = true;
-        var kind = op == 1 ? "映像" : op == 2 ? "音声" : "音量";
+        badgeOp = op;
         try
         {
-            Mark("●  AI 取得中 · " + kind);
+            Mark(Ui.Capturing + CaptureKind);
             await Task.Delay(200, ct);
             var utc = DateTimeOffset.UtcNow;
             object data;
@@ -135,7 +137,7 @@ public sealed partial class MainWindow
             if (!access.IsCancellationRequested && Access)
             {
                 badgeUntil = Now + 3200;
-                Mark("●  AI 取得終了 · " + kind);
+                Mark(Ui.Captured + CaptureKind);
             }
         }
     }

@@ -4,7 +4,7 @@
     <CaptureMadoRoot>$(MSBuildThisFileDirectory)..\</CaptureMadoRoot>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="$(CaptureMadoRoot)LICENSE;$(CaptureMadoRoot)NOTICE;$(CaptureMadoRoot)BRAND.md;$(CaptureMadoRoot)THIRD-PARTY-NOTICES.md"
+    <None Include="$(CaptureMadoRoot)LICENSE;$(CaptureMadoRoot)NOTICE;$(CaptureMadoRoot)SECURITY.md;$(CaptureMadoRoot)PRIVACY.md;$(CaptureMadoRoot)BRAND.md;$(CaptureMadoRoot)THIRD-PARTY-NOTICES.md"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(CaptureMadoRoot)COMPONENT-TERMS.txt" Link="COMPONENT-TERMS.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(MSBuildProjectName)' == 'CaptureMado'" />
     <None Include="$(CaptureMadoRoot)licenses\NAudio-2.2.1.txt;$(CaptureMadoRoot)licenses\Win2D-source.txt"

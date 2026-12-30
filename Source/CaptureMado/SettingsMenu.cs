@@ -30,15 +30,16 @@ public sealed partial class MainWindow
     void BuildList()
     {
         Inputs.Children.Clear(); More.Children.Clear();
-        string audio = Microphone.SelectedItem?.ToString() ?? "なし";
+        string audio = Microphone.SelectedItem?.ToString() ?? Ui.None;
         if (audio.EndsWith("(USB Digital Audio)")) audio = "USB Digital Audio";
         string quality = Format.SelectedIndex >= 0 && Format.SelectedIndex < formats.Count ?
-         $"{formats[Format.SelectedIndex].VideoFormat.Height}p  {Rate(formats[Format.SelectedIndex]):0.##} fps" : "自動";
-        Inputs.Children.Add(Item("\uE714", "映像", Camera.SelectedItem?.ToString() ?? "選択", () => Page("映像", Camera)));
-        Inputs.Children.Add(Item("\uE7F4", "画質", quality, () => Page("画質", Format)));
-        Inputs.Children.Add(Item("\uE767", "音声", audio, () => Page("音声", Microphone)));
-        More.Children.Add(Item("\uE9E9", "詳細設定", "", () => Page("詳細設定", null)));
-        More.Children.Add(Item("\uE946", "About", "", ShowAbout));
+         $"{formats[Format.SelectedIndex].VideoFormat.Height}p  {Rate(formats[Format.SelectedIndex]):0.##} fps" : Ui.Automatic;
+        Inputs.Children.Add(Item("\uE714", Ui.Video, Camera.SelectedItem?.ToString() ?? Ui.Select, () => Page(Ui.Video, Camera)));
+        Inputs.Children.Add(Item("\uE7F4", Ui.Format, quality, () => Page(Ui.Format, Format)));
+        Inputs.Children.Add(Item("\uE767", Ui.Audio, audio, () => Page(Ui.Audio, Microphone)));
+        More.Children.Add(Item("\uE9E9", Ui.Advanced, "", () => Page(Ui.Advanced, null)));
+        More.Children.Add(Item("\uE774", Ui.Language, Ui.Japanese ? "日本語" : "English", LanguagePage));
+        More.Children.Add(Item("\uE946", Ui.About, "", ShowAbout));
     }
     void Page(string name, ComboBox? selector)
     {

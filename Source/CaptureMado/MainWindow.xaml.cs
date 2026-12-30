@@ -50,7 +50,7 @@ public sealed partial class MainWindow : Window
     Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel? Screen;
     public MainWindow()
     {
-        InitializeComponent(); AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
+        InitializeComponent(); ApplyLanguage(); AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
 
         var area = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         int w = Math.Min(1280, Math.Min(area.Width * 9 / 10, (area.Height - 90) * 16 / 9));
@@ -100,7 +100,7 @@ public sealed partial class MainWindow : Window
         try
         {
             Error(""); Camera.Items.Clear(); cameras.Clear(); Format.Items.Clear(); formats.Clear();
-            Microphone.Items.Clear(); audioIds.Clear(); Microphone.Items.Add("音声なし"); audioIds.Add("");
+            Microphone.Items.Clear(); audioIds.Clear(); Microphone.Items.Add(Ui.NoAudio); audioIds.Add("");
             using var devices = new MMDeviceEnumerator();
             foreach (var d in devices.EnumerateAudioEndPoints(DataFlow.Capture, DeviceState.Active))
             {
@@ -114,7 +114,7 @@ public sealed partial class MainWindow : Window
             }
             int idx = cameras.FindIndex(g => g.DisplayName.Contains("USB Video", StringComparison.OrdinalIgnoreCase));
             if (idx >= 0) Camera.SelectedIndex = idx;
-            else Error("映像入力を選択してください。機器が表示されない場合は再検出してください。");
+            else Error(Ui.SelectSource);
             if (idx >= 0 && reader == null) await OpenCamera(idx);
         }
         catch (Exception e) { Error(e.Message); Log(e.ToString()); }
@@ -168,7 +168,7 @@ public sealed partial class MainWindow : Window
             if (reader != null) Release();
             if (source == null) await OpenCamera(Camera.SelectedIndex);
             if (closed) return;
-            if (formats.Count == 0) throw new Exception("対応する映像モードがありません。");
+            if (formats.Count == 0) throw new Exception(Ui.NoModes);
             if (idx >= 0 && idx < formats.Count) Format.SelectedIndex = idx;
             var choice = formats[Format.SelectedIndex]; mode = Label(choice); Log("selected " + mode);
             await source!.SetFormatAsync(choice);
@@ -184,7 +184,7 @@ public sealed partial class MainWindow : Window
             reader.FrameArrived += Arrived;
             shown = reported = received = 0; lastRate = lastFrame = Now;
             var status = await reader.StartAsync();
-            if (status != MediaFrameReaderStartStatus.Success) throw new Exception("映像の開始に失敗しました " + status);
+            if (status != MediaFrameReaderStartStatus.Success) throw new Exception(Ui.NoVideo + status);
             string warning = "";
             if (Microphone.SelectedIndex > 0)
             {
@@ -195,11 +195,11 @@ public sealed partial class MainWindow : Window
                     var current = sound;
                     sound.Failure += s => DispatcherQueue.TryEnqueue(() => { if (sound == current) { Menu(true); Error(s); } });
                 }
-                catch (Exception e) { warning = "音声を開始できません。" + e.Message; Log(e.ToString()); }
+                catch (Exception e) { warning = Ui.NoSound + e.Message; Log(e.ToString()); }
             }
             Log(sound?.Description ?? "no audio"); fps = ""; Update(); Menu(warning != ""); Error(warning);
         }
-        catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error("入力を開けません。ほかのアプリの使用状況と入力モードを確認してください。 " + e.Message); }
+        catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error(Ui.CannotOpen + e.Message); }
         finally { Lock(false); }
     }
     void Arrived(MediaFrameReader sender, MediaFrameArrivedEventArgs args)
@@ -230,7 +230,7 @@ public sealed partial class MainWindow : Window
                 if (shown == 0) Log("first frame " + still.Size + " CPU upload to D3D11");
                 Present(); shown++;
             }
-            catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error("映像の表示に失敗しました。" + e.Message); }
+            catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error(Ui.DisplayFailed + e.Message); }
         });
     }
     void Present()
@@ -248,7 +248,7 @@ public sealed partial class MainWindow : Window
         if (Stage == null || Root.ActualWidth < 1) return;
         double w = Math.Min(Root.ActualWidth, Root.ActualHeight * ratio), h = w / ratio;
         Stage.Width = Math.Max(1, Math.Floor(w)); Stage.Height = Math.Max(1, Math.Floor(h));
-        Panel.Width = Math.Max(100, Math.Min(reader == null ? 474 : 303, (reader == null ? Root.ActualWidth : w) - 26));
+        Panel.Width = Math.Max(100, Math.Min(reader == null ? 508 : 322, (reader == null ? Root.ActualWidth : w) - 26));
         bool overlay = reader != null && h > 184;
         Panel.HorizontalAlignment = overlay ? HorizontalAlignment.Right : HorizontalAlignment.Center;
         Panel.VerticalAlignment = overlay ? VerticalAlignment.Bottom : VerticalAlignment.Center;
@@ -289,7 +289,7 @@ public sealed partial class MainWindow : Window
         if (Now - lastRate >= 1000) { fps = $"{(shown - reported) * 1000d / (Now - lastRate):0.0}"; lastRate = Now; reported = shown; Update(); }
         if (!paused && !inBar && Panel.Visibility == Off && Now - lastMove > 2400) Hud.Visibility = Off;
         LeftMeter.Value = 100 * (sound?.Left ?? 0); RightMeter.Value = 100 * (sound?.Right ?? 0);
-        if (Now - lastFrame > 5000) { Release(); Menu(true); Error("映像が停止しました。接続を確認して再検出してください。"); }
+        if (Now - lastFrame > 5000) { Release(); Menu(true); Error(Ui.VideoStopped); }
     }
     float Gain => muted || paused ? 0 : (float)(Volume.Value / 100);
     void Update()
@@ -299,7 +299,7 @@ public sealed partial class MainWindow : Window
         Speaker.Glyph = muted || Volume.Value == 0 ? "\uE74F" : "\uE767";
         PlayIcon.Glyph = paused ? "\uE768" : "\uE769";
         State.Text = paused ? "Ⅱ HOLD" : "● LIVE";
-        Info.Text = mode + "   /   " + (sound?.Description.Replace("  MS2109","") ?? "音声なし") + (paused || fps == "" ? "" : "   /   表示 " + fps + " fps");
+        Info.Text = mode + "   /   " + (sound?.Description.Replace("  MS2109","") ?? Ui.NoAudio) + (paused || fps == "" ? "" : Ui.Display + fps + " fps");
     }
     void GainChanged(object s, RangeBaseValueChangedEventArgs e) { muted = false; Update(); }
     void Mute(object? s, RoutedEventArgs? e) { muted = !muted; Update(); Show(); }

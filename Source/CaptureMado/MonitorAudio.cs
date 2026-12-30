@@ -38,8 +38,8 @@ sealed partial class MonitorAudio : IDisposable
             level = new VolumeSampleProvider(buffer.ToSampleProvider()) { Volume = gain };
             output.Init(level);
             input.DataAvailable += Receive;
-            input.RecordingStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? "音声入力が停止しました"); };
-            output.PlaybackStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? "音声出力が停止しました"); };
+            input.RecordingStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? Ui.AudioStopped); };
+            output.PlaybackStopped += (_, e) => { if (!closed) Failure?.Invoke(e.Exception?.Message ?? Ui.OutputStopped); };
             input.StartRecording(); output.Play();
         }
         catch { Dispose(); throw; }
