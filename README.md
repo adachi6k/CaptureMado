@@ -118,4 +118,6 @@ The monitor and MCP source code and documentation text are licensed under the [A
 
 The artwork in `Brand/`, `Source/CaptureMado/App.ico` and `Source/CaptureMado/Goma.png` is excluded from that license. See the [brand guidelines](BRAND.md) for use of the name and mascot. The [icon preview](Brand/Visor-Preview.png) shows the 16–256 px icon collection at selected sizes on light and dark backgrounds.
 
+Screenshots may be used to illustrate CaptureMado. The captured content remains the property of its respective rights holders.
+
 Third-party components retain their own terms. Each publish directory includes `LICENSE`, `NOTICE`, `BRAND.md`, `THIRD-PARTY-NOTICES.md` and a `licenses/` folder. See [third-party notices](THIRD-PARTY-NOTICES.md) for details.
