@@ -49,7 +49,7 @@ while (await Console.In.ReadLineAsync() is string line)
         var method = req.GetProperty("method").GetString();
         object? result = method switch
         {
-            "initialize" => new { protocolVersion = req.GetProperty("params").GetProperty("protocolVersion").GetString() switch { "2025-11-25" => "2025-11-25", "2025-06-18" => "2025-06-18", "2024-11-05" => "2024-11-05", _ => "2025-03-26" }, capabilities = new { tools = new { listChanged = false } }, serverInfo = new { name = "capturemado", version = "2.1.0" } },
+            "initialize" => new { protocolVersion = req.GetProperty("params").GetProperty("protocolVersion").GetString() switch { "2025-11-25" => "2025-11-25", "2025-06-18" => "2025-06-18", "2024-11-05" => "2024-11-05", _ => "2025-03-26" }, capabilities = new { tools = new { listChanged = false } }, serverInfo = new { name = "capturemado", version = typeof(Program).Assembly.GetName().Version!.ToString(3) } },
             "ping" => new { },
             "tools/list" => new { tools },
             "tools/call" => await Call(req.GetProperty("params")),

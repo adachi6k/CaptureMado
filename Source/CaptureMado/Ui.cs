@@ -84,7 +84,7 @@ internal static class Ui
     internal static string TermsMissing => Japanese ? "利用条件を読み込めません。配布フォルダーの内容を確認してください。" : "Could not read the terms. Check the application folder.";
     internal static string RecordError => Japanese ? "同意の記録を読み込めません。保存先を確認してください。" : "Could not read your acceptance record. Check the settings folder.";
     internal static string Before => Japanese ? "ご利用にあたって" : "Before you start";
-    internal static string Summary => Japanese ? "映像と音声をモニターし、必要なときだけ MCP 経由で AI に共有できます。" : "Monitor video and audio. Share a frame or a short audio sample with an AI assistant over MCP when you choose.";
+    internal static string Summary => Japanese ? "実機の映像と音声を確認しながら、MCP 経由で AI と一緒にデバッグできます。" : "Debug hardware with your AI coding assistant. Share frames and short audio clips on demand over MCP.";
     internal static string Review => Japanese ? "同梱コンポーネントの利用条件をご確認ください。\nAI アクセスは初期設定でオフです。設定から別途許可できます。" : "Review the terms for the bundled components.\nAI access is off by default. You can enable it in Settings.";
     internal static string Close => Japanese ? "閉じる" : "Close";
     internal static string Terms => Japanese ? "同梱コンポーネントの利用条件" : "Bundled component terms";

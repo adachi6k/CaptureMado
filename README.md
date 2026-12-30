@@ -1,8 +1,26 @@
+<img src="Source/CaptureMado/Goma.png" align="right" width="108" alt="Goma, the CaptureMado mascot">
+
 # CaptureMado
 
-<img src="Source/CaptureMado/Goma.png" width="96" alt="Goma, the CaptureMado mascot">
+**Debug real hardware with your AI coding assistant.**
 
-CaptureMado is a Windows x64 video and audio monitor for USB capture devices. Watch an HDMI source in a window or full screen. An optional local MCP server lets an AI assistant inspect a frame or listen to a short sample **only while you allow access**.
+Monitor HDMI video and audio on Windows while Codex or another compatible AI assistant checks the same output. CaptureMado’s local **Model Context Protocol (MCP)** server gives the assistant a way to request a frame, a short audio clip or channel levels as you work on the code.
+
+**v0.9.0 Preview** · Windows x64 · English / 日本語 · [Build from source](#build-from-source) · [Connect Codex](#connect-codex)
+
+## Debug a change together
+
+Suppose your FPGA draws a test pattern, but the rightmost color bar disappears after a timing change. Connect the board’s HDMI output to a USB capture card, start playback and enable **AI access**. In your coding session, ask:
+
+> Use CaptureMado to grab a frame. Compare the visible bars with the test pattern defined in my HDL. Which part of the horizontal timing should we check first?
+
+Review the suggestion, update the design and program the board. Then ask:
+
+> Capture another frame and compare the right edge with the previous one. With the stereo test tone playing, measure both channels and tell me whether either one is silent.
+
+The assistant gets the input frame without the player controls. You can also put the monitor on **Hold** to discuss a particular frame. For an audio issue, request the next 1–5 seconds as a WAV clip. Frame and audio requests are separate.
+
+**You control sharing.** AI access starts off. While enabled, eligible clients under your Windows account can make repeated requests. The on-screen badge shows capture activity. Click it to revoke access. CaptureMado does not continuously stream media to the assistant. You can use the monitor on its own without configuring MCP.
 
 ## Interface language
 
