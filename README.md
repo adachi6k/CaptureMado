@@ -56,7 +56,7 @@ See the [privacy notice](PRIVACY.md) for local data and retention and the [secur
 
 The development MSIX targets Windows 11 24H2 x64 (build 26100) or later. See the [compatibility matrix](docs/compatibility.md) for tested configurations and open checks. An extracted build was tested with MS2109 at 720p and 1080p and 150% scaling. Clean installations and other chipsets still need testing. Capture devices need a supported Windows video format. Select the corresponding audio input separately. If opening the camera fails, close competing capture apps, check Windows camera permissions for desktop apps and rescan.
 
-For a CI build, open [Windows build and tests](https://github.com/adachi6k/CaptureMado/actions/workflows/windows.yml), select a successful run for the intended commit and download **CaptureMado-win-x64-test** from Artifacts. Extract it and verify each package against its adjacent SHA256SUMS.txt. Artifacts expire after 14 days. They are unsigned development builds. The ZIP can be extracted and run directly. The MSIX needs [test signing](Packaging/Store/README.md#local-installation-test-only) before installation.
+For a CI build, open [Windows build and tests](https://github.com/adachi6k/CaptureMado/actions/workflows/windows.yml), select a successful run for the intended commit and download **CaptureMado-win-x64-test** from Artifacts. Extract it and verify each package against its adjacent SHA256SUMS.txt. Artifacts expire after 14 days. They are unsigned development builds. The ZIP can be extracted and run directly. Local MSIX testing requires [test signing and the Windows App Runtime framework](Packaging/Store/README.md#local-installation-test-only).
 
 ## Build from source
 

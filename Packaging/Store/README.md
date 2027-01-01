@@ -21,7 +21,15 @@ Both programs use `Source/Directory.Build.props`. Each identity has its own upgr
 | 1.0.0 | 2.0.0.0 | 1.0.0.0 |
 | 1.0.1 | 2.0.1.0 | 1.0.1.0 |
 
+## Shared runtime for MSIX
+
+See the [size and WACK comparison](Shared-runtime.md).
+
+The MSIX declares Microsoft.WindowsAppRuntime.2 x64, minimum 2.7.2.0. The [Store handles declared framework dependencies](https://learn.microsoft.com/en-us/windows/msix/msix-troubleshooting-guide). The installer may need a separate download on first use. The runtime and Store delivery costs are excluded from the app file size. The app and bridge still include .NET 10. The standalone ZIP retains both runtimes.
+
 ## Local installation test only
+
+Check Get-AppxPackage Microsoft.WindowsAppRuntime.2 for an x64 package at 2.7.2.0 or later. If absent, install the matching Microsoft-signed [Windows App Runtime](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/downloads) or supply the appropriate framework MSIX using Add-AppxPackage -DependencyPath. Test the installed app through Start. Running the extracted EXE does not establish the framework dependency graph.
 
 On a disposable test machine with an already trusted code-signing certificate for `CN=CaptureMado Development` in CurrentUser/My, use the Windows SDK SignTool on a **copy** of the development file. Set the two environment variables to the generated file path and certificate thumbprint. Keep private keys outside the repository and CI.
 
@@ -58,7 +66,7 @@ Review the generated manifest against Partner Center and complete the [Store che
 ## Package layout and permissions
 
 - Windows.Desktop x64, minimum 10.0.26100.0 (Windows 11 24H2), matching the monitor target. English and Japanese. The 44, 50 and 150 pixel logos come from Brand/Goma-Visor.png.
-- The monitor and stdio MCP host share self-contained .NET and Windows App SDK files at the package root. WinUI XBF and image paths stay relative to that root. The package resource index imports the monitor PRI once. The portable launcher and portable-only MCP apphost stay in the ZIP build.
+- The monitor and stdio MCP host share self-contained .NET files at the package root. WinUI comes from the registered Windows App Runtime framework. WinUI XBF and image paths stay relative to that root. The package resource index imports the monitor PRI once. The portable launcher and portable-only MCP apphost stay in the ZIP build.
 - The sole capability, `runFullTrust`, launches the existing WinUI desktop process at user privilege. It uses MediaCapture, WASAPI and a local named pipe to the MCP bridge. Windows device privacy settings and the monitor's explicit AI access control still apply. The console execution alias launches the MCP host, independently of the monitor window.
 - Treat the package as read-only. Preferences and consent use per-user storage. Packaged `--verify` writes verify.txt and frame PNGs under LocalApplicationData/CaptureMado/Verification (subject to Windows package redirection). Portable diagnostics stay beside the monitor.
 - Windows CI checks both archives, required dependencies, licenses, component terms, MCP initialization and SHA-256 of every staged file. MSIX checks include manifest identity, version, architecture, OS, languages, capabilities, entry point and icons. The MCP check runs from the staged payload without a device. Installed activation, signing and Store certification require separate checks.
@@ -104,7 +112,7 @@ Declare device access and optional sharing consistently with the final Partner C
 
 ### Interactive permission test
 
-Use an authorized, non-sensitive input with audio. Close other monitors. First start normally without configuring an MCP client and check local playback. Then start the monitor with --check-ai from a writable test build. This starts muted, opens settings and writes only stages and checks to ai-check.txt in the diagnostic folder. Each manual step times out after ten minutes. Use PowerShell 7.2+ with the matching bridge executable path (or installed execution alias) as $bridge.
+Use an authorized, non-sensitive input with audio. Close other monitors. First start normally without configuring an MCP client and check local playback. Then start the monitor with --check-ai from a writable portable test build or via installed package activation with arguments. This starts muted, opens settings and writes only stages and checks to ai-check.txt in the diagnostic folder. Each manual step times out after ten minutes. Use PowerShell 7.2+ with the matching bridge executable path (or installed execution alias) as $bridge.
 
 1. Run ./scripts/Test-AiAccess.ps1 -Bridge $bridge -Phase Denied before touching the switch. All four requests must be refused.
 2. Enable AI access manually. Run the same command with -Phase Capture and check the orange activity indicator. The script checks one PNG, one second of PCM and one level response in memory.

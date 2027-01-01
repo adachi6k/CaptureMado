@@ -10,7 +10,6 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows -or ![Environment]::Is64BitProcess) { throw 'Use x64 PowerShell on Windows' }
 $root = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot 'Publish-Pair.ps1')
-$source = Join-Path $root 'Source/CaptureMado'
 $props = [xml](Get-Content (Join-Path $root 'Source/Directory.Build.props') -Raw)
 $version = [version]$props.Project.PropertyGroup.Version
 if ($version.Build -lt 0 -or $version.Revision -ne -1) { throw 'Expected major.minor.patch' }
@@ -41,7 +40,14 @@ $app = Join-Path $stage 'payload'
 $out = Join-Path $root "artifacts/store/$run"
 New-Item -ItemType Directory -Path $stage | Out-Null
 Publish-CaptureMadoPair $app $stage -Store
-$assets = Get-Content (Join-Path $source 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
+$assets = Get-Content (Join-Path $stage 'dotnet/obj/CaptureMado/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
+$runtimePackage = @($assets.libraries.Keys | Where-Object { $_ -like 'Microsoft.WindowsAppSDK.Runtime/*' })
+if ($runtimePackage.Count -ne 1) { throw 'Expected one Windows App SDK runtime package' }
+$runtimeRoot = Join-Path $assets.project.restore.packagesPath $assets.libraries[$runtimePackage[0]].path
+$runtimeProps = [xml](Get-Content (Join-Path $runtimeRoot 'buildTransitive/MicrosoftWindowsAppSDKFoundationAppXVersion.props') -Raw)
+if ($pkg.Dependencies.PackageDependency.MinVersion -ne $runtimeProps.Project.PropertyGroup.MicrosoftWindowsAppSDKFoundationAppXVersion) {
+    throw 'Windows App Runtime dependency must match the restored SDK'
+}
 $sdkPackage = $assets.libraries.Keys | Where-Object { $_ -like 'Microsoft.Windows.SDK.BuildTools/*' } | Select-Object -First 1
 $sdk = Join-Path $assets.project.restore.packagesPath $assets.libraries[$sdkPackage].path 'bin/10.0.26100.0/x64'
 # Inspect the published Win32 resource, including the SDK merged manifest.
@@ -77,7 +83,7 @@ if ($LASTEXITCODE) { throw 'MakePri createconfig failed' }
 $config = [xml](Get-Content $priConfig -Raw)
 $null = $config.resources.RemoveChild($config.resources.packaging)
 $config.Save($priConfig)
-# The published PRI already indexes XBF, WinUI and Goma.png. Scanning them twice causes PRI277.
+# The published PRI already indexes XBF and Goma.png. Scanning them twice causes PRI277.
 $index = New-Item -ItemType Directory -Path (Join-Path $stage 'index')
 Copy-Item "$app/CaptureMado.pri","$app/Assets" -Destination $index.FullName -Recurse
 & "$sdk/makepri.exe" new /pr $index.FullName /cf $priConfig /mn (Join-Path $app 'AppxManifest.xml') /of (Join-Path $app 'resources.pri') /o > (Join-Path $stage 'index.log')

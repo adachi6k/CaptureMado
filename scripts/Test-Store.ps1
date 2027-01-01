@@ -9,7 +9,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Publish-Pair.ps1')
-$files = @(Test-CaptureMadoPair $Payload $Payload (Join-Path $Payload 'CaptureMado.Mcp.exe') $Version.ToString())
+$files = @(Test-CaptureMadoPair $Payload $Payload (Join-Path $Payload 'CaptureMado.Mcp.exe') $Version.ToString() -Store)
 $archive = [IO.Compression.ZipFile]::OpenRead($Package)
 try {
     foreach ($path in 'AppxBlockMap.xml','[Content_Types].xml','AppxManifest.xml','resources.pri') {
@@ -25,6 +25,12 @@ try {
     if ($id.Name -cne $ExpectedIdentity -or $id.Publisher -cne $ExpectedPublisher -or
         $id.ProcessorArchitecture -ne 'x64' -or $id.Version -ne "$major.$($Version.Minor).$($Version.Build).0") {
         throw 'Unexpected package identity, architecture or version'
+    }
+    $deps = @($pkg.Dependencies.PackageDependency)
+    if ($deps.Count -ne 1 -or $deps[0].Name -cne 'Microsoft.WindowsAppRuntime.2' -or
+        $deps[0].MinVersion -ne '2.7.2.0' -or
+        $deps[0].Publisher -cne 'CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US') {
+        throw 'Unexpected Windows App Runtime dependency'
     }
     $target = $pkg.Dependencies.TargetDeviceFamily
     $application = $pkg.Applications.Application
