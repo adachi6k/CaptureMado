@@ -1,10 +1,10 @@
 using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
-using System.Security.Principal;
+using CaptureMado;
 
 Console.InputEncoding = Console.OutputEncoding = new UTF8Encoding(false);
-var pipeName = "CaptureMado.v1." + WindowsIdentity.GetCurrent().User!.Value;
+var pipeName = MonitorEndpoint.PipeName;
 var none = new { type = "object", properties = new { }, additionalProperties = false };
 object[] tools = [
  new {name="get_status",description="Check CaptureMado access, live/hold, video format and audio format. No recording.",inputSchema=none},

@@ -4,6 +4,7 @@
     <CaptureMadoRoot>$(MSBuildThisFileDirectory)..\</CaptureMadoRoot>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)MonitorEndpoint.cs" Link="MonitorEndpoint.cs" />
     <None Include="$(CaptureMadoRoot)licenses\dotnet\Library-Notice.txt" Link="licenses\dotnet\Library-Notice.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(CaptureMadoRoot)LICENSE;$(CaptureMadoRoot)NOTICE;$(CaptureMadoRoot)SECURITY.md;$(CaptureMadoRoot)PRIVACY.md;$(CaptureMadoRoot)BRAND.md;$(CaptureMadoRoot)THIRD-PARTY-NOTICES.md"

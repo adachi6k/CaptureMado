@@ -39,13 +39,24 @@ public sealed partial class MainWindow : Window
     CanvasSwapChain? chain;
     CanvasRenderTarget? still;
     bool paused, muted, inBar, busy, closed;
-    int pending, shown, received, reported;
+    int pending, shown, received, reported, reportedEvents;
+    string callbackFps = "";
     long lastMove, lastRate, lastFrame;
     double ratio = 16d / 9;
     string fps = "", mode = "";
     static long Now => Environment.TickCount64;
+    readonly bool measureFps = Environment.GetCommandLineArgs().Contains("--fps-only");
     readonly bool verify = Environment.GetCommandLineArgs().Contains("--verify");
-    readonly string report = Path.Combine(AppContext.BaseDirectory, "verify.txt");
+    // A packaged installation is read-only. Preserve the portable diagnostic layout.
+    static string VerificationDirectory()
+    {
+        if (!MonitorEndpoint.Packaged)
+            return AppContext.BaseDirectory;
+        return Directory.CreateDirectory(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "CaptureMado", "Verification")).FullName;
+    }
+    string report => Path.Combine(VerificationDirectory(), "verify.txt");
     void Log(string s) { if (verify) File.AppendAllText(report, DateTime.Now.ToString("HH:mm:ss.fff") + " " + s + Environment.NewLine); }
     Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel? Screen;
     public MainWindow()
@@ -75,12 +86,13 @@ public sealed partial class MainWindow : Window
         Stage.Visibility = On;
         Panel.Visibility = On;
         _ = Task.Run(Listen);
-        if (verify) File.WriteAllText(report, "CaptureMado hardware test\n");
+        if (verify && !measureFps) File.WriteAllText(report, "CaptureMado hardware test\n");
         Log($"client {AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height}");
         WatchPower();
         tick.Tick += Tick; tick.Start();
         await Scan();
-        if (verify) await Test();
+        if (measureFps) await MeasureFps();
+        else if (verify) await Test();
         else if (Environment.GetCommandLineArgs().Contains("--play") && Camera.SelectedIndex >= 0) await Run();
     }
     void Release()
@@ -210,7 +222,10 @@ public sealed partial class MainWindow : Window
             reader = next;
             reader.AcquisitionMode = MediaFrameReaderAcquisitionMode.Realtime;
             reader.FrameArrived += Arrived;
-            shown = reported = received = 0; lastRate = lastFrame = Now;
+            shown = reported = received = reportedEvents = 0;
+            callbackFps = fps = "";
+            lastFrame = Now;
+            lastRate = System.Diagnostics.Stopwatch.GetTimestamp();
             var status = await reader.StartAsync();
             if (Stale()) return;
             if (status != MediaFrameReaderStartStatus.Success) throw new Exception(Ui.NoVideo + status);
@@ -237,7 +252,7 @@ public sealed partial class MainWindow : Window
         if (sender != reader || closed) return;
         Interlocked.Increment(ref received);
         if (Interlocked.Exchange(ref pending, 1) != 0) return;
-        DispatcherQueue.TryEnqueue(() =>
+        if (!DispatcherQueue.TryEnqueue(() =>
         {
             Interlocked.Exchange(ref pending, 0);
             if (sender != reader || closed) return;
@@ -268,7 +283,7 @@ public sealed partial class MainWindow : Window
                 }
             }
             catch (Exception e) { Log(e.ToString()); RequestReconnect(); }
-        });
+        })) Interlocked.Exchange(ref pending, 0);
     }
     void Present()
     {
@@ -328,7 +343,18 @@ public sealed partial class MainWindow : Window
             return;
         }
         if (Access && !recording && badgeUntil > 0 && Now >= badgeUntil) { badgeUntil = 0; IdleBadge(); }
-        if (Now - lastRate >= 1000) { fps = $"{(shown - reported) * 1000d / (Now - lastRate):0.0}"; lastRate = Now; reported = shown; Update(); }
+        long timestamp = System.Diagnostics.Stopwatch.GetTimestamp();
+        double seconds = System.Diagnostics.Stopwatch.GetElapsedTime(lastRate, timestamp).TotalSeconds;
+        if (seconds >= 1)
+        {
+            int events = Volatile.Read(ref received);
+            callbackFps = $"{(events - reportedEvents) / seconds:0.0}";
+            fps = $"{(shown - reported) / seconds:0.0}";
+            lastRate = timestamp;
+            reportedEvents = events;
+            reported = shown;
+            Update();
+        }
         if (!paused && !inBar && Panel.Visibility == Off && Now - lastMove > 2400) Hud.Visibility = Off;
         LeftMeter.Value = 100 * (sound?.Left ?? 0); RightMeter.Value = 100 * (sound?.Right ?? 0);
         if (Now - lastFrame > 5000) RequestReconnect();
@@ -341,7 +367,7 @@ public sealed partial class MainWindow : Window
         Speaker.Glyph = muted || Volume.Value == 0 ? "\uE74F" : "\uE767";
         PlayIcon.Glyph = paused ? "\uE768" : "\uE769";
         State.Text = paused ? "Ⅱ HOLD" : "● LIVE";
-        Info.Text = mode + "   /   " + (sound?.Description.Replace("  MS2109","") ?? Ui.NoAudio) + (paused || fps == "" ? "" : Ui.Display + fps + " fps");
+        Info.Text = mode + "   /   " + (sound?.Description.Replace("  MS2109","") ?? Ui.NoAudio) + (paused || fps == "" ? "" : Ui.Received + callbackFps + Ui.Display + fps + " fps");
     }
     void GainChanged(object s, RangeBaseValueChangedEventArgs e) { muted = false; Update(); }
     void Mute(object? s, RoutedEventArgs? e) { muted = !muted; Update(); Show(); }
@@ -411,7 +437,7 @@ public sealed partial class MainWindow : Window
             await Task.Delay(1000); if (closed) return; if (reader == null) { Close(); return; }
             Log($"received={received} presented={shown} hold={paused} samples={sound?.Samples} L={sound?.Left} R={sound?.Right} gain={sound?.Gain} resets={sound?.Resets}");
             if (i == 0 || i == 1) { Full(null, null); Log("presenter " + AppWindow.Presenter.Kind); }
-            if (i == 1 || i == 6) await still!.SaveAsync(Path.Combine(AppContext.BaseDirectory, "frame" + i + ".png"), CanvasBitmapFileFormat.Png);
+            if (i == 1 || i == 6) await still!.SaveAsync(Path.Combine(VerificationDirectory(), "frame" + i + ".png"), CanvasBitmapFileFormat.Png);
             if (i == 2 || i == 4) Toggle(null, null);
             if (i == 5 || i == 6) Mute(null, null); if (i == 6) Menu(true); if (i == 7) Menu(false);
         }

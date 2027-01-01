@@ -71,6 +71,7 @@ internal static class Ui
     internal static string AiAllowed => Japanese ? "●  AI 許可中   ×" : "●  AI access on   ×";
     internal static string Capturing => Japanese ? "●  AI 取得中 · " : "●  AI capturing · ";
     internal static string Captured => Japanese ? "●  AI 取得終了 · " : "●  AI capture ended · ";
+    internal static string Received => Japanese ? "   /   受信 " : "   /   Received ";
     internal static string Display => Japanese ? "   /   表示 " : "   /   Display ";
     internal static string SelectSource => Japanese ? "映像入力を選択してください。機器が表示されない場合は再検出してください。" : "Select a video source. If it is missing, rescan devices.";
     internal static string NoModes => Japanese ? "対応する映像モードがありません。" : "No supported video formats were found.";
