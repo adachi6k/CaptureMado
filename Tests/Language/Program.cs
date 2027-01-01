@@ -18,3 +18,15 @@ foreach (var (choice, windows, expected) in new[]
         throw new Exception($"Language selection failed for {choice} on {windows}");
     Console.WriteLine($"PASS {choice} on {windows}");
 }
+
+foreach (var lang in new[] { "ja", "en" })
+{
+    Ui.UseForSession(lang);
+    if (Ui.NoCamera == Ui.SelectSource || Ui.OpenError(new UnauthorizedAccessException()) != Ui.CameraDenied ||
+        Ui.OpenError(new System.Runtime.InteropServices.COMException("denied", unchecked((int)0x80070005))) != Ui.CameraDenied ||
+        !Ui.OpenError(new InvalidOperationException("busy")).StartsWith(Ui.CannotOpen) ||
+        !Ui.NoCamera.Contains(lang == "ja" ? "再検出" : "rescan") ||
+        !Ui.CameraDenied.Contains(lang == "ja" ? "プライバシー" : "privacy"))
+        throw new Exception("Input guidance failed for " + lang);
+    Console.WriteLine("PASS input guidance " + lang);
+}

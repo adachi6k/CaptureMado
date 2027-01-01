@@ -45,6 +45,7 @@ public sealed partial class MainWindow : Window
     double ratio = 16d / 9;
     string fps = "", mode = "";
     static long Now => Environment.TickCount64;
+    readonly bool compatibility = Environment.GetCommandLineArgs().Contains("--check-compat");
     readonly bool measureFps = Environment.GetCommandLineArgs().Contains("--fps-only");
     readonly bool audioCheck = Environment.GetCommandLineArgs().Contains("--check-audio");
     readonly bool verify = Environment.GetCommandLineArgs().Contains("--verify") || Environment.GetCommandLineArgs().Contains("--check-audio");
@@ -57,8 +58,8 @@ public sealed partial class MainWindow : Window
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "CaptureMado", "Verification")).FullName;
     }
-    string report => Path.Combine(VerificationDirectory(), "verify.txt");
-    void Log(string s) { if (verify) File.AppendAllText(report, DateTime.Now.ToString("HH:mm:ss.fff") + " " + s + Environment.NewLine); }
+    string report => Path.Combine(VerificationDirectory(), compatibility ? "compatibility.txt" : "verify.txt");
+    void Log(string s) { if (verify || compatibility) File.AppendAllText(report, DateTime.Now.ToString("HH:mm:ss.fff") + " " + s + Environment.NewLine); }
     Microsoft.Graphics.Canvas.UI.Xaml.CanvasSwapChainPanel? Screen;
     public MainWindow()
     {
@@ -86,13 +87,19 @@ public sealed partial class MainWindow : Window
         RestoreMonitorControls();
         Stage.Visibility = On;
         Panel.Visibility = On;
-        _ = Task.Run(Listen);
+        if (compatibility)
+        {
+            muted = true;
+            File.WriteAllText(report, $"CaptureMado compatibility OS={Environment.OSVersion.Version} packaged={MonitorEndpoint.Packaged}\n");
+        }
+        else _ = Task.Run(Listen);
         if (verify && !measureFps) File.WriteAllText(report, "CaptureMado hardware test\n");
         Log($"client {AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height}");
         WatchPower();
         tick.Tick += Tick; tick.Start();
         await Scan();
-        if (audioCheck) { muted = true; await Run(); await VerifyAudio(); }
+        if (compatibility) await CheckCompatibility();
+        else if (audioCheck) { muted = true; await Run(); await VerifyAudio(); }
         else if (measureFps) await MeasureFps();
         else if (verify) await Test();
         else if (Environment.GetCommandLineArgs().Contains("--play") && Camera.SelectedIndex >= 0) await Run();
@@ -141,10 +148,10 @@ public sealed partial class MainWindow : Window
             }
             int idx = cameras.FindIndex(g => g.DisplayName.Contains("USB Video", StringComparison.OrdinalIgnoreCase));
             if (idx >= 0) Camera.SelectedIndex = idx;
-            else Error(Ui.SelectSource);
+            else Error(cameras.Count == 0 ? Ui.NoCamera : Ui.SelectSource);
             if (idx >= 0 && reader == null) await OpenCamera(idx);
         }
-        catch (Exception e) { Error(e.Message); Log(e.ToString()); }
+        catch (Exception e) { Release(); Error(Ui.OpenError(e)); Log(e.ToString()); }
         finally { Lock(false); }
     }
     async Task OpenCamera(int idx)
@@ -180,7 +187,7 @@ public sealed partial class MainWindow : Window
         if (busy || Camera.SelectedIndex < 0) return;
         Lock(true);
         try { Error(""); Release(); Menu(true); await OpenCamera(Camera.SelectedIndex); }
-        catch (Exception ex) { Error(ex.Message); }
+        catch (Exception ex) { Release(); Error(Ui.OpenError(ex)); }
         finally { Lock(false); }
     }
     async void Refresh(object sender, RoutedEventArgs e) { Release(); Menu(true); await Scan(); }
@@ -241,7 +248,7 @@ public sealed partial class MainWindow : Window
             Log(e.ToString());
             if (Stale()) return;
             if (target != null) RetryFailed();
-            else { Release(); Menu(true); Error(Ui.CannotOpen + e.Message); }
+            else { Release(); Menu(true); Error(Ui.OpenError(e)); }
         }
         finally
         {
@@ -302,6 +309,11 @@ public sealed partial class MainWindow : Window
         if (Stage == null || Root.ActualWidth < 1) return;
         double w = Math.Min(Root.ActualWidth, Root.ActualHeight * ratio), h = w / ratio;
         Stage.Width = Math.Max(1, Math.Floor(w)); Stage.Height = Math.Max(1, Math.Floor(h));
+        bool compact = Root.ActualWidth < 490;
+        SetupMascot.Visibility = compact ? Off : On;
+        SetupHeading.FontSize = compact ? 19 : 26;
+        Grid.SetRow(SetupActions, compact ? 1 : 0);
+        if (reader == null) Panel.Padding = new Thickness(compact ? 10 : 24);
         Panel.Width = Math.Max(100, Math.Min(reader == null ? 508 : 322, (reader == null ? Root.ActualWidth : w) - 26));
         bool overlay = reader != null && h > 184;
         Panel.HorizontalAlignment = overlay ? HorizontalAlignment.Right : HorizontalAlignment.Center;

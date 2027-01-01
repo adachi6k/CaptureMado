@@ -26,10 +26,15 @@ internal static class Ui
         catch (UnauthorizedAccessException) { return "auto"; }
     }
 
-    internal static bool Set(string code)
+    internal static void UseForSession(string code)
     {
         Preference = code;
         Japanese = IsJapanese(code, CultureInfo.CurrentUICulture.Name);
+    }
+
+    internal static bool Set(string code)
+    {
+        UseForSession(code);
         try
         {
             if (code == "auto") File.Delete(PreferencePath);
@@ -73,6 +78,11 @@ internal static class Ui
     internal static string Captured => Japanese ? "●  AI 取得終了 · " : "●  AI capture ended · ";
     internal static string Received => Japanese ? "   /   受信 " : "   /   Received ";
     internal static string Display => Japanese ? "   /   表示 " : "   /   Display ";
+    internal static string NoCamera => Japanese ? "映像機器が見つかりません。USB 接続を確認して再検出してください。" : "No video device found. Check the USB connection and rescan.";
+    internal static string CameraDenied => Japanese ? "カメラへのアクセスが拒否されました。Windows のプライバシー設定でデスクトップ アプリのカメラへのアクセスを確認してください。" : "Camera access denied. Check camera access for desktop apps in Windows privacy settings.";
+    internal static string OpenError(Exception error) =>
+        error is UnauthorizedAccessException || error.HResult == unchecked((int)0x80070005)
+            ? CameraDenied : CannotOpen + error.Message;
     internal static string SelectSource => Japanese ? "映像入力を選択してください。機器が表示されない場合は再検出してください。" : "Select a video source. If it is missing, rescan devices.";
     internal static string NoModes => Japanese ? "対応する映像モードがありません。" : "No supported video formats were found.";
     internal static string NoVideo => Japanese ? "映像の開始に失敗しました " : "Could not start video. ";

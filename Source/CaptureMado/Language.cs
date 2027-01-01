@@ -35,11 +35,15 @@ public sealed partial class MainWindow
 
     void ChangeLanguage(string code)
     {
-        bool noDevice = Message.Text == Ui.SelectSource;
+        bool select = Message.Text == Ui.SelectSource;
+        bool noDevice = Message.Text == Ui.NoCamera;
+        bool denied = Message.Text == Ui.CameraDenied;
         bool saved = Ui.Set(code);
         ApplyLanguage();
         RefreshAudioWarning();
-        if (noDevice) Error(Ui.SelectSource);
+        if (select) Error(Ui.SelectSource);
+        if (noDevice) Error(Ui.NoCamera);
+        if (denied) Error(Ui.CameraDenied);
         if (Microphone.Items.Count > 0)
         {
             int index = Microphone.SelectedIndex;
