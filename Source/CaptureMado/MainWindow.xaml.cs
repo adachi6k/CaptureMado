@@ -99,6 +99,7 @@ public sealed partial class MainWindow : Window
         tick.Tick += Tick; tick.Start();
         await Scan();
         if (compatibility) await CheckCompatibility();
+        else if (Environment.GetCommandLineArgs().Contains("--check-ai")) await VerifyAi();
         else if (audioCheck) { muted = true; await Run(); await VerifyAudio(); }
         else if (measureFps) await MeasureFps();
         else if (verify) await Test();

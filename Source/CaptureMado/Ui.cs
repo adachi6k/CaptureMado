@@ -69,6 +69,10 @@ internal static class Ui
     internal static string Advanced => Japanese ? "詳細設定" : "Advanced";
     internal static string Stereo => Japanese ? "MS2109 ステレオ補正" : "MS2109 stereo correction";
     internal static string Disconnect => Japanese ? "切断" : "Disconnect";
+    internal static string OnlinePrivacy => Japanese ? "最新のプライバシーポリシー（ブラウザーで開く）" : "Current privacy policy (opens in browser)";
+    internal static string AiScope => Japanese
+        ? "同じ Windows ユーザーのアプリが静止画・音声・音量を繰り返し取得し、外部に送信できます。ミュート中も共有されます。左上の AI 表示で取得中も取り消せます。"
+        : "Apps running as you can repeatedly request frames, audio and levels, even when muted, and send them externally. Click the AI badge to revoke access, even during capture.";
     internal static string AiAccess => Japanese ? "AI アクセス" : "AI access";
     internal static string Allow => Japanese ? "許可" : "On";
     internal static string Deny => Japanese ? "禁止" : "Off";

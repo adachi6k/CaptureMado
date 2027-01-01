@@ -54,6 +54,7 @@ public sealed partial class MainWindow
             while (!token.IsCancellationRequested)
             {
                 MonitorAudio? session = null;
+                bool faulted = false;
                 AudioFailure failure;
                 try
                 {
@@ -66,11 +67,14 @@ public sealed partial class MainWindow
                     Log($"audio connected {session.InputFormat} -> {session.Description}");
                     long startedAt = Now;
                     failure = await session.WaitForFailure(token);
+                    faulted = true;
                     if (session.Delivery.Stable(startedAt)) delay = 1;
                 }
-                catch (AudioFailure error) { failure = error; }
+                catch (AudioFailure error) { failure = error; faulted = true; }
                 finally
                 {
+                    // Invalidate the grant before yielding to WASAPI teardown. Ignore superseded sessions.
+                    if (faulted && !token.IsCancellationRequested) Revoke();
                     if (session != null)
                     {
                         session.Gain = 0;
@@ -84,7 +88,6 @@ public sealed partial class MainWindow
                 lastFailure = failure.Side;
                 if (retrying != failure.Side)
                 {
-                    Revoke();
                     retrying = failure.Side;
                     RefreshAudioWarning();
                     Update();

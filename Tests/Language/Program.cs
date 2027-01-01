@@ -28,5 +28,9 @@ foreach (var lang in new[] { "ja", "en" })
         !Ui.NoCamera.Contains(lang == "ja" ? "再検出" : "rescan") ||
         !Ui.CameraDenied.Contains(lang == "ja" ? "プライバシー" : "privacy"))
         throw new Exception("Input guidance failed for " + lang);
-    Console.WriteLine("PASS input guidance " + lang);
+    if (!Ui.AiScope.Contains(lang == "ja" ? "ミュート" : "muted") ||
+        !Ui.AiScope.Contains(lang == "ja" ? "取り消せます" : "revoke") ||
+        !Ui.OnlinePrivacy.Contains(lang == "ja" ? "ブラウザー" : "browser"))
+        throw new Exception("AI sharing guidance failed for " + lang);
+    Console.WriteLine("PASS input and AI sharing guidance " + lang);
 }

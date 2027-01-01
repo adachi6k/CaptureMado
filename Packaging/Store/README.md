@@ -87,3 +87,21 @@ Open a new Codex session and ask for `get_status`. The absolute alias path avoid
 
 - If initialization succeeds but the monitor is unavailable, open the matching edition as the same Windows user and complete the first-run screen. The package uses a pipe keyed by user SID and package family. A missing endpoint never falls back to the portable pipe. The portable host retains the original per-user pipe. Keep a single window of each edition open and stop the other player before switching the capture device. If access is denied, start playback and grant permission in that window.
 - Uninstalling removes the execution alias but leaves client configuration. Run `codex mcp remove capturemado` in the profile where it was registered. To return to the portable edition, follow the [portable instructions](../../README.md#connect-codex) and restart Codex.
+
+## Privacy declaration and verification
+
+Use the [public privacy policy](https://github.com/adachi6k/CaptureMado/blob/main/PRIVACY.md) in Partner Center. Before submission, check it in a signed-out browser and compare the text with the packaged PRIVACY.md. Review the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist) against the final binary. Suggested disclosure for the listing and reviewer notes follows.
+
+> CaptureMado uses the selected camera or capture device and audio input locally to preview video, play audio and display levels. It does not upload media to the developer. Optional AI access lets apps running under the same Windows account repeatedly obtain still images, short audio clips and levels, even when muted. External clients may retain or forward the results. Click the AI badge to cancel sharing. Access starts off and must be enabled again after a disconnect, audio failure or restart.
+
+Declare device access and optional sharing consistently with the final Partner Center questions. Disclose the local diagnostic files and optional verification images described in the policy. Review the bundled [third-party notices](../../THIRD-PARTY-NOTICES.md), runtime diagnostics and license links separately. Accepting component terms must never enable sharing.
+
+### Interactive permission test
+
+Use an authorized, non-sensitive input with audio. Close other monitors. First start normally without configuring an MCP client and check local playback. Then start the monitor with --check-ai from a writable test build. This starts muted, opens settings and writes only stages and checks to ai-check.txt in the diagnostic folder. Each manual step times out after ten minutes. Use PowerShell 7.2+ with the matching bridge executable path (or installed execution alias) as $bridge.
+
+1. Run ./scripts/Test-AiAccess.ps1 -Bridge $bridge -Phase Denied before touching the switch. All four requests must be refused.
+2. Enable AI access manually. Run the same command with -Phase Capture and check the orange activity indicator. The script checks one PNG, one second of PCM and one level response in memory.
+3. Run with -Phase Cancel and click the badge during the five-second audio request. Expect a text-only cancellation and four denials.
+4. As settings reappear, enable access once per stage. The monitor stops its audio input, requests video reconnection and finally disconnects and starts playback again. Wait for recovery before each new grant. Check the report and repeat Denied after each recovery.
+5. Enable once more, run Granted, close while allowed, restart with --check-ai and repeat Denied. Exit the test. Do not count an unpacked MSIX as an installed package or a simulated reconnect as a physical USB removal.

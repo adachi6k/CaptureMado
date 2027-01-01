@@ -33,6 +33,7 @@ public sealed partial class MainWindow
     void Revoke()
     {
         var old = permission; permission = null;
+        lastAccess = null;
         old?.Cancel(); old?.Dispose();
         if (Master.IsOn) Master.IsOn = false;
         AiBadge.Visibility = Off; badgeUntil = 0; Title = "CaptureMado";
@@ -129,6 +130,10 @@ public sealed partial class MainWindow
             ct.ThrowIfCancellationRequested();
             lastAccess = DateTimeOffset.Now;
             return new(data, access);
+        }
+        catch (OperationCanceledException) when (access.IsCancellationRequested)
+        {
+            return new(Fail("AI_ACCESS_DENIED: access revoked during capture."), default);
         }
         finally
         {
