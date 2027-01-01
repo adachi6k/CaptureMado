@@ -63,10 +63,10 @@ public sealed partial class MainWindow
                     retrying = null;
                     RefreshAudioWarning();
                     Update();
-                    Log("audio connected " + session.Description);
+                    Log($"audio connected {session.InputFormat} -> {session.Description}");
                     long startedAt = Now;
                     failure = await session.WaitForFailure(token);
-                    if (Now - startedAt > 5000) delay = 1;
+                    if (session.Delivery.Stable(startedAt)) delay = 1;
                 }
                 catch (AudioFailure error) { failure = error; }
                 finally
@@ -88,8 +88,9 @@ public sealed partial class MainWindow
                     retrying = failure.Side;
                     RefreshAudioWarning();
                     Update();
-                    Log(AudioWarningText.Text + " " + failure);
+                    Log(AudioWarningText.Text + " " + (failure.InnerException?.Message ?? failure.Message));
                 }
+                Log($"audio retry {failure.Side} delay={delay}s");
                 await Task.Delay(TimeSpan.FromSeconds(delay), token);
                 delay = Math.Min(8, delay * 2);
             }

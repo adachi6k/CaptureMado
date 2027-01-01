@@ -6,6 +6,11 @@ namespace CaptureMado;
 
 sealed partial class MonitorAudio
 {
+    volatile bool silenceForTest, dropForTest;
+    internal sealed class Peaks { internal volatile float Left, Right; }
+    internal volatile Peaks? Measurement;
+    internal void SilenceForVerification(bool enabled) => silenceForTest = enabled;
+    internal void DropForVerification() => dropForTest = true;
     internal bool IsPlaying => output.PlaybackState == PlaybackState.Playing;
     // Exercise the real NAudio stop events without changing Windows device settings.
     internal void StopForVerification(AudioSide side)
@@ -17,8 +22,31 @@ sealed partial class MonitorAudio
 
 public sealed partial class MainWindow
 {
+    async Task LogAudioWindow(string phase, int duration)
+    {
+        var session = sound ?? throw new InvalidOperationException("Audio unavailable");
+        long packets = session.Delivery.Count, frames = session.Samples, start = Now;
+        var peaks = new MonitorAudio.Peaks();
+        session.Measurement = peaks;
+        while (Now - start < duration)
+        {
+            await Task.Delay(10);
+            if (closed || session != sound || !session.IsPlaying)
+                throw new InvalidOperationException("Audio session changed during " + phase);
+        }
+        session.Measurement = null;
+        float left = peaks.Left, right = peaks.Right;
+        Log($"{phase} ms={Now-start} callbacks={session.Delivery.Count-packets} frames={session.Samples-frames} peakL={left:F6} peakR={right:F6} resets={session.Resets} video={shown}");
+        if (session.Delivery.Count == packets || session.Samples == frames)
+            throw new InvalidOperationException("No PCM during " + phase);
+        if (phase == "silent" && (left != 0 || right != 0))
+            throw new InvalidOperationException("Nonzero sample during silence");
+    }
+
+    bool advanceAudioTest;
     async Task VerifyAudio()
     {
+        bool keepOpen = false;
         async Task WaitFor(Func<bool> ready)
         {
             long deadline = Now + 12000;
@@ -31,16 +59,32 @@ public sealed partial class MainWindow
         try
         {
             var video = reader;
+            if (video == null) throw new InvalidOperationException("No video reader");
             await WaitFor(() => shown > 5 && sound?.Samples > 0);
-            foreach (var side in new[] { AudioSide.Input, AudioSide.Output })
+            bool live = audioCheck && Environment.GetCommandLineArgs().Contains("--audio-live");
+            await LogAudioWindow("source", 1000);
+            var first = sound!;
+            first.SilenceForVerification(true);
+            await Task.Delay(200);
+            await LogAudioWindow("silent", 6500);
+            first.SilenceForVerification(false);
+            if (sound != first || retrying != null) throw new InvalidOperationException("Retry during silence");
+            Log("PASS silent PCM");
+            foreach (string test in new[] { "Stall", "Input", "Output" })
             {
-                if (side == AudioSide.Output) Mute(null, null);
+                var side = test == "Output" ? AudioSide.Output : AudioSide.Input;
+                if (side == AudioSide.Output && !audioCheck) Mute(null, null);
                 float expectedGain = Gain;
                 var original = sound!;
                 int before = shown;
-                await Task.Run(() => original.StopForVerification(side));
+                long startFault = Now;
+                if (test == "Stall") original.DropForVerification();
+                else await Task.Run(() => original.StopForVerification(side));
                 await WaitFor(() => retrying == side && AudioWarning.Visibility == On &&
                     AudioWarningText.Text == (side == AudioSide.Input ? Ui.InputRetry : Ui.OutputRetry));
+                long warned = Now;
+                if (test == "Stall" && warned - original.Delivery.Last < AudioDelivery.TimeoutMs)
+                    throw new InvalidOperationException("Early timeout");
                 int warning = shown;
                 await Task.Delay(600);
                 int during = shown;
@@ -48,9 +92,18 @@ public sealed partial class MainWindow
                 if (reader != video || during <= warning || shown <= during ||
                     AudioWarning.Visibility != Off || sound!.Gain != expectedGain)
                     throw new InvalidOperationException("Video or audio did not recover");
-                Log($"PASS {side} frames={before}/{warning}/{during}/{shown} samples={sound.Samples} gain={sound.Gain}");
+                if (Access) throw new InvalidOperationException("AI permission survived recovery");
+                Log($"PASS {test} warningMs={warned-startFault} recoveryMs={Now-startFault} frames={before}/{warning}/{during}/{shown} samples={sound.Samples} gain={sound.Gain}");
+                await LogAudioWindow(test + " recovered", 1000);
+                if (live && test != "Stall")
+                {
+                    Log("Waiting for manual verification after " + test);
+                    if (side == AudioSide.Output) { keepOpen = true; return; }
+                    while (!closed && sound != null && !advanceAudioTest) await Task.Delay(100);
+                    if (closed || sound == null) return;
+                }
             }
-            Mute(null, null);
+            if (!audioCheck) Mute(null, null);
             // A missing input must never fall back to another microphone.
             StopAudio();
             audioLife = new();
@@ -68,6 +121,6 @@ public sealed partial class MainWindow
             Log("PASS cancel pending retry");
         }
         catch (Exception e) { Log("FAIL " + e); }
-        finally { if (!closed) Close(); }
+        finally { if (!keepOpen && !closed) Close(); }
     }
 }
