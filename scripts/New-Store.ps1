@@ -44,6 +44,15 @@ Publish-CaptureMadoPair $app $stage -Store
 $assets = Get-Content (Join-Path $source 'obj/project.assets.json') -Raw | ConvertFrom-Json -AsHashtable
 $sdkPackage = $assets.libraries.Keys | Where-Object { $_ -like 'Microsoft.Windows.SDK.BuildTools/*' } | Select-Object -First 1
 $sdk = Join-Path $assets.project.restore.packagesPath $assets.libraries[$sdkPackage].path 'bin/10.0.26100.0/x64'
+# Inspect the published Win32 resource, including the SDK merged manifest.
+$embedded = Join-Path $stage 'monitor.manifest'
+& "$sdk/mt.exe" -nologo "-inputresource:$app\CaptureMado.exe;#1" "-out:$embedded"
+if ($LASTEXITCODE) { throw 'Could not extract the monitor manifest' }
+$settings = ([xml](Get-Content -LiteralPath $embedded -Raw)).assembly.application.windowsSettings
+if ($settings.dpiAwareness.NamespaceURI -cne 'http://schemas.microsoft.com/SMI/2016/WindowsSettings' -or
+    $settings.dpiAwareness.InnerText -cne 'PerMonitorV2' -or
+    $settings.dpiAware.NamespaceURI -cne 'http://schemas.microsoft.com/SMI/2005/WindowsSettings' -or
+    $settings.dpiAware.InnerText -cne 'true/pm') { throw 'Unexpected monitor DPI settings' }
 $manifest.Save((Join-Path $app 'AppxManifest.xml'))
 Add-Type -AssemblyName System.Drawing
 $art = [Drawing.Image]::FromFile((Join-Path $root 'Brand/Goma-Visor.png'))

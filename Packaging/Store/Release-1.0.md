@@ -2,6 +2,8 @@
 
 **Hold publication.** This is a candidate, not an authorization to tag, publish a GitHub release, submit or publish in Partner Center. Record the exact commit and artifact digests with the release run. Never reuse a previous build's test report for a changed binary.
 
+See the [WACK comparison and remaining findings](WACK.md) for the revised candidate.
+
 ## Evidence and open items
 
 | Issue | Evidence | Remaining before publication |
