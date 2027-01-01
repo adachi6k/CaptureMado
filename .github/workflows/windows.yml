@@ -54,3 +54,6 @@ jobs:
       - name: Build and verify the portable ZIP locally on the runner
         shell: pwsh
         run: ./scripts/New-Portable.ps1
+      - name: Build and verify the unsigned x64 development MSIX
+        shell: pwsh
+        run: ./scripts/New-Store.ps1 -Development

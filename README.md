@@ -64,6 +64,8 @@ dotnet publish Source/Bridge -c Release -o build/App/Mcp
 
 Keep the entire `App` folder together. The monitor works without the MCP server. Before distributing any binaries, read the [redistribution checklist](THIRD-PARTY-NOTICES.md#before-distributing-binaries).
 
+For an unsigned Windows x64 MSIX, see [Store builds and local testing](Packaging/Store/README.md).
+
 ### Build a portable ZIP locally
 
 From the repository root on Windows x64, use PowerShell 7.2 or later with the .NET 10 SDK.
@@ -110,6 +112,14 @@ Use the **ⓘ** button on the welcome or input screen, or **Settings → About (
 
 The monitor plays one input at a time. For example, a tested MS2109 setup uses `USB Video`, 1280 × 720 at 60 fps and `USB Digital Audio`. Other devices may offer different formats.
 
+### Measure frame delivery
+
+The selected mode reports the requested format. Received counts frame-reader notifications per second. Display counts video frames submitted to the swap chain per second. Neither counter measures unique HDMI frames or physical screen refreshes. MCP get_status exposes the same two readings as callbackFps and fps when access is enabled.
+
+For a repeatable check, run `CaptureMado.exe --fps-only` from a writable portable installation. It uses the default USB Video source at 1280 × 720 NV12, waits two seconds and logs five three-second intervals to `Runtime/fps.txt`, then closes. No pictures or audio files are written. Keep the source scene, USB connection, window size and other workloads fixed between runs. Close other players first.
+
+If both readings are low, check the source and capture path before changing rendering settings. Compare the available 720p50 and 720p60 modes in the input menu. If only Display is low during live playback, check UI and GPU load. The monitor keeps the latest frame to avoid building a backlog.
+
 ### Automatic capture recovery
 
 In v0.9.3 builds, Windows suspend releases the active streams. On resume, CaptureMado looks up the same camera group and format, then opens the selected audio endpoint again. The same video recovery runs if no video frames arrive for five seconds. While waiting, press **Esc** or **Stop reconnecting** to return to input selection. A held stream remains on hold with a fresh still frame. AI access is cleared on reconnect and must be explicitly enabled again.
@@ -126,6 +136,8 @@ For v0.9.3 recovery checks, use one of the following commands from the same fold
 - `CaptureMado.exe --verify --observe-resume --720` leaves the monitor running for a manual sleep and wake test. Check the log for the resume event, the first new frame and the sample count after recovery.
 
 ## Connect Codex
+
+For the MSIX installation, use the [Windows execution alias](Packaging/Store/README.md#connect-codex-to-the-installed-monitor). The following instructions apply to portable and unpackaged builds.
 
 With the Codex CLI installed, open PowerShell in the folder containing `CaptureMado.exe` (the extracted portable folder or `build\App` for a source build). Run these commands there.
 

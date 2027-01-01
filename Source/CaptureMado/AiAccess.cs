@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.IO.Pipes;
-using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Text.Json;
@@ -56,7 +55,7 @@ public sealed partial class MainWindow
     async Task Listen()
     {
         var life = appLife.Token;
-        var name = "CaptureMado.v1." + WindowsIdentity.GetCurrent().User!.Value;
+        var name = MonitorEndpoint.PipeName;
         while (!life.IsCancellationRequested)
         {
             try
@@ -93,7 +92,7 @@ public sealed partial class MainWindow
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(access, timeout);
         var ct = linked.Token;
         ct.ThrowIfCancellationRequested();
-        if (op == 0) return new(new { content = new[] { Text(JsonSerializer.Serialize(new { allowed = true, paused, mode, fps, audio = sound?.Description, muted, lastAccess })) } }, access);
+        if (op == 0) return new(new { content = new[] { Text(JsonSerializer.Serialize(new { allowed = true, paused, mode, fps, callbackFps, audio = sound?.Description, muted, lastAccess })) } }, access);
         if (op < 1 || op > 3 || seconds < 1 || seconds > 5 || recording) return new(Fail("Invalid or busy"), default);
         if (op != 1 && (paused || sound == null)) return new(Fail("Audio unavailable during hold or without audio input"), default);
         if (op == 1 && (shown == 0 || bytes == null || (!paused && Now - lastFrame > 1500))) return new(Fail("No fresh video frame"), default);
