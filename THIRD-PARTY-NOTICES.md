@@ -1,6 +1,6 @@
 # Third-party components in CaptureMado
 
-This inventory covers the CaptureMado 0.9.3 self-contained Windows x64 build. Each component retains its own license. The original terms govern. This file is a guide to those terms and does not grant permission to redistribute third-party files.
+This inventory covers the CaptureMado 1.0.0 self-contained Windows x64 build. Each component retains its own license. The original terms govern. This file is a guide to those terms and does not grant permission to redistribute third-party files.
 
 ## Monitor and MCP server
 
@@ -10,7 +10,7 @@ Both executables use the [.NET runtime](https://github.com/dotnet/runtime). Each
 
 Microsoft identifies the following exceptions to the runtime pack's general MIT terms in its [Windows binary license mapping](https://github.com/dotnet/core/blob/main/license-information-windows.md). The [Microsoft .NET Library License](https://dotnet.microsoft.com/en-us/dotnet_library_license.htm) applies to both files in each Windows x64 publish directory.
 
-The table shows standalone source builds. In the portable ZIP, both processes load these files from a single Runtime directory. The shared notices are under Runtime/licenses/dotnet/.
+The table shows standalone source builds. In the portable ZIP, both processes load these files from a single Runtime directory. The shared notices are under Runtime/licenses/dotnet/. In the MSIX both processes use the package root and share licenses/dotnet/.
 
 | File | Monitor | MCP server |
 | --- | --- | --- |
