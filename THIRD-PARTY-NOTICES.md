@@ -30,12 +30,9 @@ Paths below are relative to the published monitor's `licenses/` directory. The p
 | Component | Terms and location |
 | --- | --- |
 | NAudio.Core and NAudio.Wasapi 2.2.1 | Copyright 2020 Mark Heath. [MIT license](https://github.com/naudio/NAudio/blob/v2.2.1/license.txt), `NAudio-2.2.1.txt` |
-| System.Numerics.Tensors 9.0.0 | MIT license and third-party notices in `Tensors/` |
 | Microsoft.Web.WebView2 1.0.3719.77 | [SDK terms](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3719.77/License) and notices in `WebView2/` |
-| Microsoft.WindowsAppSDK 2.7.2 | [Microsoft terms](https://www.nuget.org/packages/Microsoft.WindowsAppSDK/2.7.2/License) and notices in `WindowsAppSDK/` |
-| WindowsAppSDK.AI, Base, DWrite, Foundation, InteractiveExperiences, Runtime, Search, Widgets and WinUI 2.7.2 | Same license text as the main package in `WindowsAppSDK/`. The additional WinUI notice is in `WinUI/`. |
-| WindowsAppSDK.ML 2.7.2 | Separate license in `WindowsAppSDK-ML/` |
-| Microsoft.Windows.AI.MachineLearning 2.5.103 | Windows ML Runtime terms and third-party notices in `WindowsML-Runtime/` |
+| Microsoft.WindowsAppSDK.Base 2.7.2 | [Microsoft terms](https://www.nuget.org/packages/Microsoft.WindowsAppSDK.Base/2.7.2/License) and notices in `WindowsAppSDK/` |
+| WindowsAppSDK.Foundation, InteractiveExperiences and WinUI 2.7.2 | Same license text as Base in `WindowsAppSDK/`. The additional WinUI notice is in `WinUI/`. |
 | Microsoft.Graphics.Win2D 1.4.0 | The [upstream source license](https://github.com/microsoft/Win2D/blob/winappsdk/main/LICENSE.txt) is reproduced in `Win2D-source.txt`. See below for the [NuGet binaries](https://www.nuget.org/packages/Microsoft.Graphics.Win2D/1.4.0). |
 | Microsoft.Windows.SDK.NET.Ref 10.0.26100.57 in the reviewed build | [Windows SDK terms](https://learn.microsoft.com/en-us/legal/windows-sdk/license) and [redistributable list](https://learn.microsoft.com/en-us/legal/windows-sdk/redist). Check the actual version in the published build. |
 

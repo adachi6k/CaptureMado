@@ -10,7 +10,11 @@
 </PropertyGroup>
 <ItemGroup>
 <Content Include="Goma.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
-<Content Include="App.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/><PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2"/>
+<Content Include="App.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+<!-- Use the UI components without the optional AI, ML, search and widget runtimes. -->
+<PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2"/>
+<!-- Microsoft.UI.Xaml.winmd references these types even when no WebView is created. -->
+<Content Include="$(NuGetPackageRoot)microsoft.web.webview2\1.0.3719.77\lib\Microsoft.Web.WebView2.Core.winmd" Link="Microsoft.Web.WebView2.Core.winmd" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
 <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654"/>
 <PackageReference Include="NAudio.Wasapi" Version="2.2.1"/>
 <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0"/></ItemGroup>

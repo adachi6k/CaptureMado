@@ -35,8 +35,8 @@ function Test-CaptureMadoPair([string]$app, [string]$runtime, [string]$hostPath,
         'CaptureMado.pri', 'Microsoft.WindowsAppRuntime.dll', 'Microsoft.ui.xaml.dll',
         'NAudio.Wasapi.dll', 'Microsoft.Graphics.Canvas.dll', 'Microsoft.Graphics.Canvas.Interop.dll',
         'COMPONENT-TERMS.txt', 'licenses/NAudio-2.2.1.txt', 'licenses/Win2D-source.txt',
-        'licenses/WindowsAppSDK/license.txt', 'licenses/WindowsAppSDK-ML/license.txt',
-        'licenses/WindowsML-Runtime/license.txt', 'licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt',
+        'licenses/WindowsAppSDK/license.txt', 'Microsoft.Web.WebView2.Core.winmd',
+        'licenses/WindowsSDK-BuildTools-MSIX/sdk_license.txt',
         'licenses/WebView2/LICENSE.txt')
     $required += 'CaptureMado.exe'
     foreach ($prefix in 'CaptureMado', 'CaptureMado.Mcp') {
