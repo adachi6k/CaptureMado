@@ -8,7 +8,7 @@ Monitor HDMI video and audio on Windows while Codex or another compatible AI ass
 
 **[Download CaptureMado v0.9.3 for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.3/CaptureMado-v0.9.3-win-x64-portable.zip)** · Portable ZIP (100 MB) · English / 日本語
 
-[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.3) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.3/SHA256SUMS.txt) · [Build from source](#build-from-source)
+[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.3) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.3/SHA256SUMS.txt) · [Build from source](#build-from-source) · [サポート / Support](SUPPORT.md)
 
 ## Quick start
 
