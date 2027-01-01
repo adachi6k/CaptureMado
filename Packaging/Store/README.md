@@ -88,6 +88,10 @@ Open a new Codex session and ask for `get_status`. The absolute alias path avoid
 - If initialization succeeds but the monitor is unavailable, open the matching edition as the same Windows user and complete the first-run screen. The package uses a pipe keyed by user SID and package family. A missing endpoint never falls back to the portable pipe. The portable host retains the original per-user pipe. Keep a single window of each edition open and stop the other player before switching the capture device. If access is denied, start playback and grant permission in that window.
 - Uninstalling removes the execution alias but leaves client configuration. Run `codex mcp remove capturemado` in the profile where it was registered. To return to the portable edition, follow the [portable instructions](../../README.md#connect-codex) and restart Codex.
 
+## Store listing
+
+[Japanese and English copy, screenshots, tile, public links and submission checks](Listing/README.md)
+
 ## Privacy declaration and verification
 
 Use the [public privacy policy](https://github.com/adachi6k/CaptureMado/blob/main/PRIVACY.md) in Partner Center. Before submission, check it in a signed-out browser and compare the text with the packaged PRIVACY.md. Review the [Store checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist) against the final binary. Suggested disclosure for the listing and reviewer notes follows.
