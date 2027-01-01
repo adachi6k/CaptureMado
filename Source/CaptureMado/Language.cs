@@ -98,6 +98,9 @@ public sealed partial class MainWindow
         RescanText.Text = Ui.Rescan;
         AutomationProperties.SetName(StartButton, Ui.Play);
         PlayText.Text = Ui.Play;
+        AiScope.Text = Ui.AiScope;
+        AutomationProperties.SetHelpText(Master, Ui.AiScope);
+        PrivacyLink.Content = Ui.OnlinePrivacy;
         AccessLabel.Text = Ui.AiAccess;
         AutomationProperties.SetName(Master, Ui.AiAccess);
         Master.OnContent = Ui.Allow;

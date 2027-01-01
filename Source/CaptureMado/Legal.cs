@@ -80,7 +80,7 @@ public sealed partial class MainWindow
         LegalRows.Children.Add(Item("\uE8FD", Ui.Notices, "", ShowNotices));
         if (info) LegalRows.Children.Add(Item("\uE91B", Ui.Brand, "", () =>
             ShowDocuments(Ui.BrandGuide, new[] { "BRAND.md" })));
-        if (info) LegalRows.Children.Add(Item("\uE72E", Ui.Privacy, "", () =>
+        LegalRows.Children.Add(Item("\uE72E", Ui.Privacy, "", () =>
             ShowDocuments(Ui.Privacy, new[] { "PRIVACY.md", "SECURITY.md" })));
         LegalScroll.ChangeView(null, 0, null, true);
         LegalNav.Focus(FocusState.Programmatic);
@@ -138,6 +138,7 @@ public sealed partial class MainWindow
     {
         if (DocChoice.SelectedItem is not string file) return;
         ArchiveLink.Visibility = SdkLink.Visibility = file == msTerms[0] ? On : Off;
+        PrivacyLink.Visibility = file == "PRIVACY.md" ? On : Off;
         LibraryLink.Visibility = MicrosoftPrivacyLink.Visibility = file == ConsentRecord.LibraryNotice ? On : Off;
         try { DocBody.Text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file)); }
         catch { DocBody.Text = Ui.ReadError; }

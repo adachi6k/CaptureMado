@@ -106,10 +106,13 @@
     </StackPanel>
     <StackPanel x:Name="MainList" Visibility="Collapsed">
      <StackPanel x:Name="Inputs"/>
-     <Grid x:Name="AiSettings" Height="41" Padding="12,0,9,0">
+     <StackPanel x:Name="AiSettings">
+     <Grid Height="41" Padding="12,0,9,0">
       <StackPanel Orientation="Horizontal" Spacing="13" VerticalAlignment="Center"><FontIcon Glyph="&#xE72E;" FontSize="16"/><TextBlock x:Name="AccessLabel" FontSize="14"/></StackPanel>
       <ToggleSwitch x:Name="Master" MinWidth="0" HorizontalAlignment="Right" Toggled="AccessChanged"/>
      </Grid>
+     <TextBlock x:Name="AiScope" TextWrapping="Wrap" FontSize="12" Foreground="#C0D1D4" Margin="12,0,12,6"/>
+     </StackPanel>
      <Border Height="1" Background="#35FFFFFF" Margin="6,4"/>
      <StackPanel x:Name="More"/>
     </StackPanel>
@@ -182,6 +185,7 @@
    <ScrollViewer x:Name="DocScroll" Grid.Row="2" Padding="8,0,14,0">
     <StackPanel Spacing="8">
      <HyperlinkButton x:Name="LibraryLink" Visibility="Collapsed" NavigateUri="https://dotnet.microsoft.com/en-us/dotnet_library_license.htm"/>
+     <HyperlinkButton x:Name="PrivacyLink" Visibility="Collapsed" NavigateUri="https://github.com/adachi6k/CaptureMado/blob/main/PRIVACY.md"/>
      <HyperlinkButton x:Name="MicrosoftPrivacyLink" Visibility="Collapsed" NavigateUri="https://privacy.microsoft.com/privacystatement"/>
      <HyperlinkButton x:Name="ArchiveLink" NavigateUri="https://web.archive.org/web/20250313073221/http://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm"/>
      <HyperlinkButton x:Name="SdkLink" NavigateUri="https://learn.microsoft.com/en-us/legal/windows-sdk/license"/>

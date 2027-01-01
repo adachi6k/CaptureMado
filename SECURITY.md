@@ -18,12 +18,14 @@ CaptureMado is in development. Use the latest commit on `main` as the reference 
 - The monitor opens a local named pipe after the component terms have been accepted. The bridge uses standard input and output with an MCP client and a local pipe to the monitor. CaptureMado does not provide a network listener for MCP.
 - The pipe is restricted to the current Windows user. **Access is shared across eligible local processes under that account.** There is no separate approval for each client or request. Only enable access when you trust other software running as that user.
 - AI access starts off. While it is off, all four tools, including status, are denied. While it is on, repeated requests are possible. The bridge does not expose a tool to grant access or control playback.
-- During playback, click the AI badge to revoke access. Disconnecting, reconnecting or exiting clears permission. Revocation requests cancellation of pending transfers. It cannot recall bytes already delivered.
+- During playback, click the AI badge to revoke access. Disconnecting, reconnecting, an audio fault or exiting clears permission. Recovery does not grant access. Re-enable it explicitly in Settings if needed. Revocation requests cancellation of pending transfers. It cannot recall bytes already delivered.
 - Holding video leaves the displayed frame available. Speaker mute and volume do not control the audio sent to clients. Turn off AI access to stop sharing.
 - This switch does not govern other screen capture, microphone or recording software, or what a client does after receiving data.
 
 ## Safe operation
 
 Check both selected inputs before enabling AI access. Treat text and sound from the input as untrusted content. Verify instructions independently before letting an agent act on them. Keep executable files, the MCP launch path and bundled libraries in a folder you control. Close the monitor and disable the client integration if unexpected access occurs.
+
+Treat diagnostic output as sensitive. In particular, the standard --verify mode saves input images. For privacy questions, use the same contact process above and request a private privacy contact without posting details.
 
 See [PRIVACY.md](PRIVACY.md) for data flows, local files and cleanup. For ordinary usability problems, use a regular issue with any identifying information removed.

@@ -32,7 +32,7 @@ jobs:
         run: |
           $files = @('CaptureMado.exe', 'Mcp/CaptureMado.Mcp.exe', 'COMPONENT-TERMS.txt')
           foreach ($folder in '.', 'Mcp') {
-            foreach ($notice in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.md', 'licenses/dotnet/LICENSE.TXT',
+            foreach ($notice in 'LICENSE', 'NOTICE', 'PRIVACY.md', 'SECURITY.md', 'THIRD-PARTY-NOTICES.md', 'licenses/dotnet/LICENSE.TXT',
                      'licenses/dotnet/THIRD-PARTY-NOTICES.TXT', 'licenses/dotnet/Library-Notice.txt') {
               $files += "$folder/$notice"
             }

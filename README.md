@@ -50,7 +50,7 @@ The app follows the Windows UI language by default. Japanese Windows uses Japane
 
 Device names and operating system error details may use the language of Windows or the driver. License texts and project documents retain their original wording. Changing the interface language does not reset consent or grant AI access.
 
-See the [privacy notice](PRIVACY.md) for local data and retention and the [security policy](SECURITY.md) for the trust model and private reporting instructions. Both documents are available under **About → Privacy and security**.
+See the [privacy notice](PRIVACY.md) for local data and retention and the [security policy](SECURITY.md) for the trust model and private reporting instructions. Both documents are available at first run and under **About → Privacy and security**. Read the [current privacy policy online](https://github.com/adachi6k/CaptureMado/blob/main/PRIVACY.md).
 
 ## Store compatibility and test builds
 
