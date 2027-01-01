@@ -2,7 +2,7 @@
   <!-- The monitor and the MCP bridge share the same release number. -->
   <PropertyGroup>
     <Product>CaptureMado</Product>
-    <Version>0.9.3</Version>
+    <Version>1.0.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

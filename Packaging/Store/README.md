@@ -9,6 +9,8 @@ pwsh -NoProfile -File ./scripts/New-Portable.ps1
 
 Each run writes a new directory under `artifacts/store/` or `artifacts/portable/` with the unsigned package and SHA256SUMS.txt. MSIX working files and SDK logs are under `build/store/`. These commands do not install, sign or submit anything.
 
+See the [1.0.0 release review](Release-1.0.md) and [reviewer instructions](Certification.md).
+
 ## Identity and versions
 
 Both programs use `Source/Directory.Build.props`. Each identity has its own upgrade sequence. Development adds one to the major number so pre-1.0 builds have a nonzero major. Submission uses the release version. The fourth component stays zero for [Store versioning](https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-package-requirements).
