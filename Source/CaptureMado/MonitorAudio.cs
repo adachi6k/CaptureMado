@@ -24,6 +24,8 @@ sealed partial class MonitorAudio : IDisposable
     readonly VolumeSampleProvider level;
     public volatile float Left, Right;
     public long Samples, Resets;
+    internal readonly AudioDelivery Delivery;
+    internal string InputFormat => input.WaveFormat.ToString();
     public string Description => buffer.WaveFormat.SampleRate / 1000.0 + " kHz  " + buffer.WaveFormat.Channels + " ch" + (corrected ? "  MS2109" : "");
     readonly bool corrected;
     public double PairDiff, NextDiff;
@@ -32,17 +34,14 @@ sealed partial class MonitorAudio : IDisposable
     readonly TaskCompletionSource<AudioFailure> stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public async Task<AudioFailure> WaitForFailure(CancellationToken token)
     {
-        // Count delivered samples, not signal level. Silent PCM is a healthy stream.
-        long previousCount = Interlocked.Read(ref Samples);
         while (true)
         {
-            try { return await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5), token); }
-            catch (TimeoutException)
-            {
-                long count = Interlocked.Read(ref Samples);
-                if (count == previousCount) return new(AudioSide.Input, new TimeoutException("No audio packets"));
-                previousCount = count;
-            }
+            token.ThrowIfCancellationRequested();
+            if (stopped.Task.IsCompleted) return await stopped.Task;
+            int remaining = Delivery.Remaining(Environment.TickCount64);
+            if (remaining == 0) return new(AudioSide.Input, new TimeoutException("No audio packets"));
+            try { return await stopped.Task.WaitAsync(TimeSpan.FromMilliseconds(remaining), token); }
+            catch (TimeoutException) { /* Recheck the most recent delivery. */ }
         }
     }
     volatile bool closed;
@@ -68,6 +67,7 @@ sealed partial class MonitorAudio : IDisposable
             input.RecordingStopped += (_, e) => stopped.TrySetResult(new(AudioSide.Input, e.Exception));
             output.PlaybackStopped += (_, e) => stopped.TrySetResult(new(AudioSide.Output, e.Exception));
             side = AudioSide.Input;
+            Delivery = new AudioDelivery(Environment.TickCount64);
             input.StartRecording();
             side = AudioSide.Output;
             output.Play();
@@ -76,10 +76,12 @@ sealed partial class MonitorAudio : IDisposable
     }
     void Receive(object? sender, WaveInEventArgs e)
     {
-        if (closed) return;
+        if (closed || e.BytesRecorded == 0 || dropForTest) return;
+        Delivery.Record(e.BytesRecorded, Environment.TickCount64);
         var wf = buffer.WaveFormat;
         float l = 0, r = 0;
         var data = e.Buffer.AsSpan(0, e.BytesRecorded);
+        if (silenceForTest) data.Clear();
         if (wf.BitsPerSample == 32)
         {
             var v = MemoryMarshal.Cast<byte, float>(data);
@@ -98,6 +100,11 @@ sealed partial class MonitorAudio : IDisposable
             }
         }
         System.Threading.Volatile.Read(ref request)?.Push(data, wf.BitsPerSample);
+        if (Measurement is { } peaks)
+        {
+            peaks.Left = Math.Max(peaks.Left, l);
+            peaks.Right = Math.Max(peaks.Right, r);
+        }
         Left = l; Right = r; Interlocked.Add(ref Samples, e.BytesRecorded / wf.BlockAlign);
         if (buffer.BufferedDuration.TotalMilliseconds > 90) { buffer.ClearBuffer(); Resets++; }
         buffer.AddSamples(e.Buffer, 0, e.BytesRecorded);

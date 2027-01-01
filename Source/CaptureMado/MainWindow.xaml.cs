@@ -46,7 +46,8 @@ public sealed partial class MainWindow : Window
     string fps = "", mode = "";
     static long Now => Environment.TickCount64;
     readonly bool measureFps = Environment.GetCommandLineArgs().Contains("--fps-only");
-    readonly bool verify = Environment.GetCommandLineArgs().Contains("--verify");
+    readonly bool audioCheck = Environment.GetCommandLineArgs().Contains("--check-audio");
+    readonly bool verify = Environment.GetCommandLineArgs().Contains("--verify") || Environment.GetCommandLineArgs().Contains("--check-audio");
     // A packaged installation is read-only. Preserve the portable diagnostic layout.
     static string VerificationDirectory()
     {
@@ -91,7 +92,8 @@ public sealed partial class MainWindow : Window
         WatchPower();
         tick.Tick += Tick; tick.Start();
         await Scan();
-        if (measureFps) await MeasureFps();
+        if (audioCheck) { muted = true; await Run(); await VerifyAudio(); }
+        else if (measureFps) await MeasureFps();
         else if (verify) await Test();
         else if (Environment.GetCommandLineArgs().Contains("--play") && Camera.SelectedIndex >= 0) await Run();
     }
@@ -417,6 +419,7 @@ public sealed partial class MainWindow : Window
         if (!started || reader == null) return;
         if (e.Key == VirtualKey.Escape) { if (SubList.Visibility == On) Menu(true); else if (Panel.Visibility == On) Menu(false); else if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) Full(null, null); }
         else if (Panel.Visibility == On) return;
+        else if (audioCheck && e.Key == VirtualKey.O) advanceAudioTest = true;
         else if (e.Key == VirtualKey.M) Mute(null, null);
         else if (e.Key == VirtualKey.F) Full(null, null);
         else if (e.Key == VirtualKey.Space) Toggle(null, null);

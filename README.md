@@ -128,6 +128,20 @@ If audio stops, the overlay identifies the affected input or output. CaptureMado
 
 If a device returns with a different ID, rescan and select it again. Unplugging a combined USB capture card can interrupt video as well.
 
+### MS2109 audio diagnostics
+
+See the [recovery procedure and hardware measurements](docs/ms2109-audio.md) for the tested conditions and limitations.
+
+A stream of zero PCM samples still carries timing information. If the input meter stays at zero, check that the HDMI source is playing sound and sending stereo PCM. Check the selected USB Digital Audio endpoint. A muted player can still supply nonzero audio to an authorized MCP client because capture precedes speaker gain. Silence is reported as null dBFS. A missing stream produces an error instead.
+
+Some MS2109 devices expose alternating samples as a 96 kHz mono stream. CaptureMado interprets these as 48 kHz stereo only for a matching input with stereo correction enabled. Check left and right separately with a known source before assuming the channel order. If the device already provides normal stereo, leave its format intact.
+
+The monitor watches for nonempty input callbacks. If none arrive for five seconds, it reports an input failure and retries the selected endpoint. An explicit stop event can trigger recovery sooner. A driver can deliver multiple WASAPI packets per callback. The diagnostic counts callbacks, not USB transactions. Video should continue and AI access must be granted again after recovery.
+
+- Run `dotnet run --project Tests/Audio -c Release` to check the timeout, silent PCM and a synthetic left-only then right-only stereo WAV without devices.
+- Run `CaptureMado.exe --check-audio` from a writable portable installation with MS2109 selected by default. It starts muted, injects zero samples into the monitor, suppresses sample delivery to simulate a stall, stops the NAudio input and output in turn, and checks unavailable-input handling and cancellation. It replaces `Runtime/verify.txt` with device details, callback counts, frame counts, linear peak amplitudes, retry delays and recovery times. It does not save media or alter Windows audio settings.
+- For a monitored run, add `--audio-live`. Wait for the input recovery checkpoint in the log, unmute at a comfortable level and confirm live playback. Manually grant AI access and check the authorized MCP audio tools. Close the settings panel, focus the player and press **O** once for the output stop. Confirm that AI access was cleared, then check playback and grant access again. Close the monitor after testing. This mode skips the missing-device test.
+
 For a local hardware check, run `CaptureMado.exe --verify --verify-audio --720` from a writable build folder with a compatible USB capture device. This test stops each audio stream in turn, checks video progress and audio recovery, and writes results to `verify.txt` beside the monitor executable. It exits automatically.
 
 For v0.9.3 recovery checks, use one of the following commands from the same folder. Each replaces `verify.txt` and records device names, formats, stream counters and power events. Neither captures images or audio files.

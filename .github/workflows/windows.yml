@@ -49,6 +49,8 @@ jobs:
           }
       - name: Test first-run consent
         run: dotnet run --project Tests/Consent -c Release
+      - name: Test audio delivery, channel order and WAV levels
+        run: dotnet run --project Tests/Audio -c Release
       - name: Test language selection
         run: dotnet run --project Tests/Language -c Release
       - name: Build and verify the portable ZIP locally on the runner
