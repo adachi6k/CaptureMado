@@ -59,3 +59,15 @@ jobs:
       - name: Build and verify the unsigned x64 development MSIX
         shell: pwsh
         run: ./scripts/New-Store.ps1 -Development
+      - name: Upload verified Windows x64 test packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: CaptureMado-win-x64-test
+          path: |
+            artifacts/portable/*/*.zip
+            artifacts/portable/*/SHA256SUMS.txt
+            artifacts/store/*/*.msix
+            artifacts/store/*/SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

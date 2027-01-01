@@ -60,7 +60,7 @@ public sealed partial class MainWindow
                 {
                     Lock(true);
                     try { Release(); Camera.SelectedIndex = index; await OpenCamera(index); }
-                    catch (Exception ex) { Menu(true); Error(ex.Message); return; }
+                    catch (Exception ex) { Release(); Menu(true); Error(Ui.OpenError(ex)); return; }
                     finally { Lock(false); }
                 }
                 else selector.SelectedIndex = index;
