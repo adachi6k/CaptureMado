@@ -4,4 +4,12 @@
 <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained>
 <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><DebugType>none</DebugType>
 </PropertyGroup>
+<!-- The portable host loads the bridge in-process so stdio and the server PID stay intact. -->
+<Target Name="CreatePortableHost" AfterTargets="Publish" Condition="'$(PortableMcpDir)' != ''">
+  <MakeDir Directories="$(PortableMcpDir)" />
+  <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                 AppHostDestinationPath="$(PortableMcpDir)\$(AssemblyName).exe"
+                 AppBinaryName="..\Runtime\$(AssemblyName).dll"
+                 IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')" />
+</Target>
 </Project>

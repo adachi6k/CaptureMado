@@ -3,6 +3,7 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace CaptureMado;
@@ -29,7 +30,21 @@ sealed partial class MonitorAudio : IDisposable
     float previous;
     public float Gain { get => level.Volume; set => level.Volume = value; }
     readonly TaskCompletionSource<AudioFailure> stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    public Task<AudioFailure> Stopped => stopped.Task;
+    public async Task<AudioFailure> WaitForFailure(CancellationToken token)
+    {
+        // Count delivered samples, not signal level. Silent PCM is a healthy stream.
+        long previousCount = Interlocked.Read(ref Samples);
+        while (true)
+        {
+            try { return await stopped.Task.WaitAsync(TimeSpan.FromSeconds(5), token); }
+            catch (TimeoutException)
+            {
+                long count = Interlocked.Read(ref Samples);
+                if (count == previousCount) return new(AudioSide.Input, new TimeoutException("No audio packets"));
+                previousCount = count;
+            }
+        }
+    }
     volatile bool closed;
     public MonitorAudio(string id, bool fix)
     {
@@ -83,7 +98,7 @@ sealed partial class MonitorAudio : IDisposable
             }
         }
         System.Threading.Volatile.Read(ref request)?.Push(data, wf.BitsPerSample);
-        Left = l; Right = r; Samples += e.BytesRecorded / wf.BlockAlign;
+        Left = l; Right = r; Interlocked.Add(ref Samples, e.BytesRecorded / wf.BlockAlign);
         if (buffer.BufferedDuration.TotalMilliseconds > 90) { buffer.ClearBuffer(); Resets++; }
         buffer.AddSamples(e.Buffer, 0, e.BytesRecorded);
     }

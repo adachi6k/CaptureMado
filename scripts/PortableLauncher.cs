@@ -16,7 +16,8 @@ internal static class PortableLauncher
         string runtime = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Runtime");
         // The monitor accepts only these standalone switches.
         string[] switches = Array.FindAll(args, a =>
-            a == "--play" || a == "--720" || a == "--1080" || a == "--verify" || a == "--verify-audio");
+            a == "--play" || a == "--720" || a == "--1080" || a == "--verify" ||
+            a == "--verify-audio" || a == "--verify-recovery" || a == "--observe-resume");
         try
         {
             using (Process.Start(new ProcessStartInfo {

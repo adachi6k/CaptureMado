@@ -65,7 +65,7 @@ public sealed partial class MainWindow
                     Update();
                     Log("audio connected " + session.Description);
                     long startedAt = Now;
-                    failure = await session.Stopped.WaitAsync(token);
+                    failure = await session.WaitForFailure(token);
                     if (Now - startedAt > 5000) delay = 1;
                 }
                 catch (AudioFailure error) { failure = error; }

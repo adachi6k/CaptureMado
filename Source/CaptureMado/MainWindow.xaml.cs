@@ -58,7 +58,12 @@ public sealed partial class MainWindow : Window
         AppWindow.Move(new PointInt32(area.X + (area.Width - AppWindow.Size.Width) / 2, area.Y + (area.Height - AppWindow.Size.Height) / 2));
         Root.AddHandler(UIElement.KeyDownEvent, new KeyEventHandler(Keys), true);
         Root.Loaded += CheckTerms;
-        Closed += (_, _) => { closed = true; appLife.Cancel(); tick.Stop(); Release(); gpu?.Dispose(); };
+        Closed += (_, _) =>
+        {
+            closed = true;
+            if (powerHandle != 0) PowerUnregisterSuspendResumeNotification(powerHandle);
+            appLife.Cancel(); tick.Stop(); Release(); gpu?.Dispose();
+        };
     }
     async Task StartMonitor()
     {
@@ -72,6 +77,7 @@ public sealed partial class MainWindow : Window
         _ = Task.Run(Listen);
         if (verify) File.WriteAllText(report, "CaptureMado hardware test\n");
         Log($"client {AppWindow.ClientSize.Width}x{AppWindow.ClientSize.Height}");
+        WatchPower();
         tick.Tick += Tick; tick.Start();
         await Scan();
         if (verify) await Test();
@@ -79,13 +85,20 @@ public sealed partial class MainWindow : Window
     }
     void Release()
     {
+        PlaybackPulse.Stop();
         Revoke(); AiSettings.Visibility = Off;
         inBar = false; Volume.Visibility = Off; bytes = null;
 
         var old = reader; reader = null;
-        if (old != null) { old.FrameArrived -= Arrived; old.Dispose(); }
+        if (old != null)
+        {
+            try { old.FrameArrived -= Arrived; } catch (Exception e) { Log(e.Message); }
+            try { old.Dispose(); } catch (Exception e) { Log(e.Message); }
+        }
         StopAudio();
-        source = null; capture?.Dispose(); capture = null;
+        source = null;
+        try { capture?.Dispose(); } catch (Exception e) { Log(e.Message); }
+        capture = null;
         if (Screen != null) Screen.SwapChain = null;
         chain?.Dispose(); chain = null; still?.Dispose(); still = null;
         Hud.Visibility = Off; paused = false;
@@ -158,38 +171,66 @@ public sealed partial class MainWindow : Window
     }
     async void Refresh(object sender, RoutedEventArgs e) { Release(); Menu(true); await Scan(); }
     async void Start(object sender, RoutedEventArgs e) => await Run();
-    async Task Run()
+    async Task Run(ResumeTarget? target = null)
     {
-        if (busy || Camera.SelectedIndex < 0) return;
+        if (busy || sleeping || closed || Camera.SelectedIndex < 0) return;
+        int attempt = generation;
+        bool Stale() => closed || generation != attempt || sleeping;
         Lock(true);
         try
         {
             Error(""); int idx = Format.SelectedIndex;
             if (reader != null) Release();
+            if (target != null)
+            {
+                await RefreshGroup(target.GroupId);
+                if (Stale()) return;
+            }
             if (source == null) await OpenCamera(Camera.SelectedIndex);
-            if (closed) return;
+            if (Stale()) return;
             if (formats.Count == 0) throw new Exception(Ui.NoModes);
+            if (target != null)
+            {
+                idx = formats.FindIndex(f => Label(f) == target.FormatLabel);
+                if (idx < 0) throw new InvalidOperationException("Waiting for the selected format");
+                paused = target.Hold;
+            }
             if (idx >= 0 && idx < formats.Count) Format.SelectedIndex = idx;
             var choice = formats[Format.SelectedIndex]; mode = Label(choice); Log("selected " + mode);
             await source!.SetFormatAsync(choice);
-            if (closed) return;
+            if (Stale()) return;
             gpu ??= CanvasDevice.GetSharedDevice();
             ratio = (double)choice.VideoFormat.Width / choice.VideoFormat.Height;
             Fit();
             still = new CanvasRenderTarget(gpu, choice.VideoFormat.Width, choice.VideoFormat.Height, 96, Windows.Graphics.DirectX.DirectXPixelFormat.B8G8R8A8UIntNormalized, CanvasAlphaMode.Ignore);
             chain = new CanvasSwapChain(gpu, (float)Stage.Width, (float)Stage.Height, 96);
             Screen!.SwapChain = chain;
-            reader = await capture!.CreateFrameReaderAsync(source, MediaEncodingSubtypes.Bgra8);
+            var next = await capture!.CreateFrameReaderAsync(source, MediaEncodingSubtypes.Bgra8);
+            if (Stale()) { next.Dispose(); return; }
+            reader = next;
             reader.AcquisitionMode = MediaFrameReaderAcquisitionMode.Realtime;
             reader.FrameArrived += Arrived;
             shown = reported = received = 0; lastRate = lastFrame = Now;
             var status = await reader.StartAsync();
+            if (Stale()) return;
             if (status != MediaFrameReaderStartStatus.Success) throw new Exception(Ui.NoVideo + status);
+            // Release hides the row and revokes permission. Restore only the row.
+            AiSettings.Visibility = On;
             StartAudio();
             fps = ""; Update(); Menu(false);
         }
-        catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error(Ui.CannotOpen + e.Message); }
-        finally { Lock(false); }
+        catch (Exception e)
+        {
+            Log(e.ToString());
+            if (Stale()) return;
+            if (target != null) RetryFailed();
+            else { Release(); Menu(true); Error(Ui.CannotOpen + e.Message); }
+        }
+        finally
+        {
+            Lock(false);
+            if (!closed && Stale()) { Release(); if (reconnect == null) Menu(true); }
+        }
     }
     void Arrived(MediaFrameReader sender, MediaFrameArrivedEventArgs args)
     {
@@ -205,7 +246,7 @@ public sealed partial class MainWindow : Window
                 using var f = sender.TryAcquireLatestFrame();
                 var v = f?.VideoMediaFrame; if (v == null) return;
                 lastFrame = Now;
-                if (paused) return;
+                if (paused && shown > 0 && reconnect == null) return;
 
                 using var cpu = v.SoftwareBitmap;
 
@@ -218,8 +259,15 @@ public sealed partial class MainWindow : Window
                 still!.SetPixelBytes(bytes);
                 if (shown == 0) Log("first frame " + still.Size + " CPU upload to D3D11");
                 Present(); shown++;
+                if (reconnect != null && !busy)
+                {
+                    reconnect = null;
+                    Reconnecting.Visibility = Off;
+                    Log("video reconnected");
+                    if (verify) _ = ReportRecovery();
+                }
             }
-            catch (Exception e) { Log(e.ToString()); Release(); Menu(true); Error(Ui.DisplayFailed + e.Message); }
+            catch (Exception e) { Log(e.ToString()); RequestReconnect(); }
         });
     }
     void Present()
@@ -273,12 +321,17 @@ public sealed partial class MainWindow : Window
     void HideVolume(object s, PointerRoutedEventArgs e) { if (!e.GetCurrentPoint(Volume).Properties.IsLeftButtonPressed) Volume.Visibility = Off; }
     void Tick(object? sender, object e)
     {
-        if (reader == null || busy) return;
+        if (busy || sleeping || closed) return;
+        if (reader == null)
+        {
+            if (reconnect != null && Now >= retryAt) _ = Run(reconnect);
+            return;
+        }
         if (Access && !recording && badgeUntil > 0 && Now >= badgeUntil) { badgeUntil = 0; IdleBadge(); }
         if (Now - lastRate >= 1000) { fps = $"{(shown - reported) * 1000d / (Now - lastRate):0.0}"; lastRate = Now; reported = shown; Update(); }
         if (!paused && !inBar && Panel.Visibility == Off && Now - lastMove > 2400) Hud.Visibility = Off;
         LeftMeter.Value = 100 * (sound?.Left ?? 0); RightMeter.Value = 100 * (sound?.Right ?? 0);
-        if (Now - lastFrame > 5000) { Release(); Menu(true); Error(Ui.VideoStopped); }
+        if (Now - lastFrame > 5000) RequestReconnect();
     }
     float Gain => muted || paused ? 0 : (float)(Volume.Value / 100);
     void Update()
@@ -292,7 +345,20 @@ public sealed partial class MainWindow : Window
     }
     void GainChanged(object s, RangeBaseValueChangedEventArgs e) { muted = false; Update(); }
     void Mute(object? s, RoutedEventArgs? e) { muted = !muted; Update(); Show(); }
-    void Toggle(object? s, RoutedEventArgs? e) { if (reader == null || busy) return; paused = !paused; if (paused) sound?.CancelRequest(); Update(); Show(); }
+    void Toggle(object? s, RoutedEventArgs? e)
+    {
+        if (reader == null || busy) return;
+        paused = !paused;
+        if (paused) sound?.CancelRequest();
+        Update();
+        Show();
+
+        // The pulse shows the action just taken. The toolbar offers the next action.
+        PlaybackPulse.Stop();
+        PauseFeedback.Visibility = paused ? On : Off;
+        PlayFeedback.Visibility = paused ? Off : On;
+        PlaybackPulse.Begin();
+    }
     void TapVideo(object s, TappedRoutedEventArgs e) { if (reader != null) { if (Panel.Visibility == On) Menu(false); else Toggle(null, null); } }
     void Settings(object s, RoutedEventArgs e) { if (!busy) Menu(Panel.Visibility != On); }
 
@@ -317,6 +383,11 @@ public sealed partial class MainWindow : Window
             }
             return;
         }
+        if (reconnect != null)
+        {
+            if (e.Key == VirtualKey.Escape) { CancelReconnect(s, e); e.Handled = true; }
+            return;
+        }
         if (!started || reader == null) return;
         if (e.Key == VirtualKey.Escape) { if (SubList.Visibility == On) Menu(true); else if (Panel.Visibility == On) Menu(false); else if (AppWindow.Presenter.Kind == AppWindowPresenterKind.FullScreen) Full(null, null); }
         else if (Panel.Visibility == On) return;
@@ -332,6 +403,8 @@ public sealed partial class MainWindow : Window
         if (Environment.GetCommandLineArgs().Contains("--720")) Format.SelectedIndex = formats.FindIndex(f => f.VideoFormat.Width == 1280 && f.VideoFormat.Height == 720 && Rate(f) > 59);
         await Run();
         if (reader == null) { Close(); return; }
+        if (Environment.GetCommandLineArgs().Contains("--observe-resume")) { await ReportRecovery(); return; }
+        if (Environment.GetCommandLineArgs().Contains("--verify-recovery")) { await VerifyRecovery(); return; }
         if (Environment.GetCommandLineArgs().Contains("--verify-audio")) { await VerifyAudio(); return; }
         for (int i = 0; i < 8; i++)
         {

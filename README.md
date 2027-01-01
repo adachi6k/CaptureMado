@@ -6,13 +6,13 @@
 
 Monitor HDMI video and audio on Windows while Codex or another compatible AI assistant checks the same output. CaptureMado’s local **Model Context Protocol (MCP)** server gives the assistant a way to request a frame, a short audio clip or channel levels as you work on the code.
 
-**[Download CaptureMado v0.9.2 Preview for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.2/CaptureMado-v0.9.2-win-x64-portable.zip)** · Portable ZIP (137 MB) · English / 日本語
+**[Download CaptureMado v0.9.3 for Windows x64](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.3/CaptureMado-v0.9.3-win-x64-portable.zip)** · Portable ZIP (100 MB) · English / 日本語
 
-[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.2) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.2/SHA256SUMS.txt) · [Build from source](#build-from-source)
+[Release notes](https://github.com/adachi6k/CaptureMado/releases/tag/v0.9.3) · [SHA-256 checksum](https://github.com/adachi6k/CaptureMado/releases/download/v0.9.3/SHA256SUMS.txt) · [Build from source](#build-from-source)
 
 ## Quick start
 
-1. Verify the ZIP against the checksum above and extract the entire ZIP into an empty folder. No installer is needed. This preview is unsigned, so Windows SmartScreen may show a warning.
+1. Verify the ZIP against the checksum above and extract the entire ZIP into an empty folder. No installer is needed. This build is unsigned, so Windows SmartScreen may show a warning.
 2. Connect your HDMI capture device, review the [component terms](COMPONENT-TERMS.txt) and open **CaptureMado.exe**. Accept the terms to continue.
 3. Select **Video**, **Format** and **Audio**, then click **Play**. Move the pointer over the video to show the controls.
 
@@ -72,7 +72,9 @@ From the repository root on Windows x64, use PowerShell 7.2 or later with the .N
 pwsh -NoProfile -File .\scripts\New-Portable.ps1
 ```
 
-Each run creates a new folder under `artifacts/portable/` containing a versioned ZIP and `SHA256SUMS.txt`. The script builds the launcher, monitor and MCP server, checks the folder layout and verifies each archived file against the build output. It does not sign, upload or release anything.
+Each run creates a new folder under `artifacts/portable/` containing a versioned ZIP and `SHA256SUMS.txt`. The script builds the launcher, monitor and MCP server, checks the folder layout, tests MCP initialization and verifies each archived file against the build output. It does not sign, upload or release anything.
+
+Starting with v0.9.3, portable builds share one .NET runtime in `Runtime\`. Keep `Mcp\CaptureMado.Mcp.exe` next to that folder in its original layout. To reuse a registered absolute path, close the previous app and MCP client, move the old folder aside and extract the new ZIP at the same location. Extracting over an older version can leave obsolete DLLs behind. The updated .NET notice triggers a one-time review of the component terms.
 
 The portable build uses the Windows .NET Framework 4.x compiler for the top-level `CaptureMado.exe` launcher. It starts the monitor in `Runtime\`, where the DLLs and component notices reside. The MCP path stays the same. When upgrading from v0.9.0, extract into an empty folder to avoid mixing old DLLs with the new launcher. If the folder path changes, update your MCP registration.
 
@@ -108,13 +110,20 @@ Use the **ⓘ** button on the welcome or input screen, or **Settings → About (
 
 The monitor plays one input at a time. For example, a tested MS2109 setup uses `USB Video`, 1280 × 720 at 60 fps and `USB Digital Audio`. Other devices may offer different formats.
 
-### Automatic audio recovery
+### Automatic capture recovery
+
+In v0.9.3 builds, Windows suspend releases the active streams. On resume, CaptureMado looks up the same camera group and format, then opens the selected audio endpoint again. The same video recovery runs if no video frames arrive for five seconds. While waiting, press **Esc** or **Stop reconnecting** to return to input selection. A held stream remains on hold with a fresh still frame. AI access is cleared on reconnect and must be explicitly enabled again.
 
 If audio stops, the overlay identifies the affected input or output. CaptureMado keeps video open and retries audio after 1, 2, 4 and then 8 seconds between attempts. It uses the selected input device ID and the current Windows default playback device. Volume, mute and hold are preserved. Audio failure clears AI access.
 
 If a device returns with a different ID, rescan and select it again. Unplugging a combined USB capture card can interrupt video as well.
 
 For a local hardware check, run `CaptureMado.exe --verify --verify-audio --720` from a writable build folder with a compatible USB capture device. This test stops each audio stream in turn, checks video progress and audio recovery, and writes results to `verify.txt` beside the monitor executable. It exits automatically.
+
+For v0.9.3 recovery checks, use one of the following commands from the same folder. Each replaces `verify.txt` and records device names, formats, stream counters and power events. Neither captures images or audio files.
+
+- `CaptureMado.exe --verify --verify-recovery --720` exercises the power callback without putting Windows to sleep, then tests a stopped video reader and cancellation.
+- `CaptureMado.exe --verify --observe-resume --720` leaves the monitor running for a manual sleep and wake test. Check the log for the resume event, the first new frame and the sample count after recovery.
 
 ## Connect Codex
 

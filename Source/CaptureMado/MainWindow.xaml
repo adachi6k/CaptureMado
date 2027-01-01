@@ -9,6 +9,24 @@
  <Grid x:Name="Stage" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Background="Black">
   <Grid x:Name="SurfaceHost"/>
   <Grid Background="Transparent" Tapped="TapVideo"/>
+  <Grid x:Name="PlaybackFeedback" Width="100" Height="100" HorizontalAlignment="Center" VerticalAlignment="Center"
+        IsHitTestVisible="False" Opacity="0" RenderTransformOrigin="0.5,0.5">
+   <Grid.Resources>
+    <Storyboard x:Name="PlaybackPulse" FillBehavior="Stop">
+     <DoubleAnimation Storyboard.TargetName="FeedbackScale" Storyboard.TargetProperty="ScaleX" From="0.85" To="1.25" Duration="0:0:0.5"/>
+     <DoubleAnimation Storyboard.TargetName="FeedbackScale" Storyboard.TargetProperty="ScaleY" From="0.85" To="1.25" Duration="0:0:0.5"/>
+     <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PlaybackFeedback" Storyboard.TargetProperty="Opacity">
+      <LinearDoubleKeyFrame KeyTime="0:0:0" Value="1"/>
+      <LinearDoubleKeyFrame KeyTime="0:0:0.12" Value="1"/>
+      <LinearDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>
+     </DoubleAnimationUsingKeyFrames>
+    </Storyboard>
+   </Grid.Resources>
+   <Grid.RenderTransform><ScaleTransform x:Name="FeedbackScale"/></Grid.RenderTransform>
+   <Ellipse Fill="#A8000000"/>
+   <Path x:Name="PauseFeedback" Fill="White" Data="M34,29 H45 V71 H34 Z M55,29 H66 V71 H55 Z"/>
+   <Path x:Name="PlayFeedback" Fill="White" Data="M38,26 L75,50 L38,74 Z"/>
+  </Grid>
   <Grid x:Name="Hud" Visibility="Collapsed">
    <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Padding="20,13,20,40" Spacing="12" IsHitTestVisible="False">
     <StackPanel.Background><LinearGradientBrush EndPoint="0,1"><GradientStop Color="#CC000000"/><GradientStop Color="Transparent" Offset="1"/></LinearGradientBrush></StackPanel.Background>
@@ -109,6 +127,14 @@
    </StackPanel>
   </ScrollViewer>
  </Border>
+ <Grid x:Name="Reconnecting" Visibility="Collapsed" Background="Transparent">
+  <Border Background="#D5151517" Padding="20,16" CornerRadius="14" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="380">
+   <StackPanel Spacing="10">
+    <TextBlock x:Name="ReconnectText" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+    <Button x:Name="CancelRetry" Click="CancelReconnect" HorizontalAlignment="Center" Background="#22FFFFFF"/>
+   </StackPanel>
+  </Border>
+ </Grid>
  <Grid x:Name="LegalLayer" Background="#61040B10" Visibility="Collapsed">
   <Border MaxWidth="528" Margin="12" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#141B21" BorderBrush="#25FFFFFF" BorderThickness="1" CornerRadius="20">
    <ScrollViewer x:Name="LegalScroll" HorizontalScrollBarVisibility="Disabled">

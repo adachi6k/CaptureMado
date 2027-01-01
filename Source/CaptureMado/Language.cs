@@ -101,6 +101,8 @@ public sealed partial class MainWindow
         Stereo.Content = Ui.Stereo;
         ScanButton.Content = Ui.ScanDevices;
         DisconnectButton.Content = Ui.Disconnect;
+        ReconnectText.Text = Ui.Reconnecting;
+        CancelRetry.Content = Ui.CancelRetry;
         AutomationProperties.SetName(LegalMascot, Ui.Mascot);
         AcceptBox.Content = Ui.Agree;
         ExitButton.Content = Ui.Exit;

@@ -17,7 +17,7 @@ hash checks file integrity but cannot authenticate the publisher by itself.
 
 1. Extract the complete ZIP into a folder you control. Keep its contents together.
 2. Read Runtime/COMPONENT-TERMS.txt and Runtime/THIRD-PARTY-NOTICES.md
-   before use. Both Runtime and Mcp include LICENSE, NOTICE, BRAND.md and licenses.
+   before use. Runtime contains LICENSE, NOTICE, BRAND.md and licenses for both programs.
 3. Open the top-level CaptureMado.exe. Review the terms, check the selected video and
    audio devices, then select Play. AI access is off by default.
 4. For optional MCP integration, open PowerShell in the extracted folder
@@ -30,6 +30,11 @@ codex mcp add capturemado -- (Resolve-Path .\Mcp\CaptureMado.Mcp.exe).Path
 The launcher uses Windows' .NET Framework 4.x to start Runtime/CaptureMado.exe
 and then exits. Keep Runtime and Mcp intact. Use a shortcut to the launcher
 if you want to start the monitor from another folder.
+
+Mcp/CaptureMado.Mcp.exe loads the server and shared .NET files from Runtime.
+Keep the two folders side by side. When upgrading, extract into an empty
+folder to avoid stale DLLs. The MCP registration works unchanged if the
+absolute path to the executable stays the same.
 
 The MCP server has no separate consent screen. While AI access is enabled,
 other eligible processes under the same Windows account can also request

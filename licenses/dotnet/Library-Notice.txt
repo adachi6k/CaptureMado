@@ -4,7 +4,8 @@
 • coreclr.dll
 • Microsoft.DiaSymReader.Native.amd64.dll
 
-Windows x64 版の本体と MCP サーバーには、それぞれ上記の 2 ファイルが含まれます。
+Windows x64 版の本体と MCP サーバーは、上記の 2 ファイルを使用します。
+ポータブル版では Runtime フォルダー内のファイルを共用します。
 これらには Microsoft の .NET Library License が適用されます。CaptureMado の
 コードは引き続き Apache License 2.0 の対象です。
 
@@ -12,7 +13,8 @@ Windows x64 版の本体と MCP サーバーには、それぞれ上記の 2 フ
 ランタイムは同意画面より前に読み込まれます。Windows エラー報告には .NET の
 クラッシュ診断情報が含まれる場合があります。AI アクセスは別途許可が必要です。
 
-Each Windows x64 executable ships with its own copy of both files above.
+Both Windows x64 executables use the two files above.
+In the portable ZIP they share one copy of each file in Runtime.
 Microsoft's .NET Library License applies to those files. CaptureMado's
 own code remains under Apache License 2.0.
 

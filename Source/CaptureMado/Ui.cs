@@ -77,7 +77,8 @@ internal static class Ui
     internal static string NoVideo => Japanese ? "映像の開始に失敗しました " : "Could not start video. ";
     internal static string CannotOpen => Japanese ? "入力を開けません。ほかのアプリの使用状況と入力モードを確認してください。 " : "Cannot open the input. Close other apps using the device and check the format. ";
     internal static string DisplayFailed => Japanese ? "映像の表示に失敗しました。" : "Could not display video. ";
-    internal static string VideoStopped => Japanese ? "映像が停止しました。接続を確認して再検出してください。" : "Video stopped. Check the connection and rescan.";
+    internal static string Reconnecting => Japanese ? "キャプチャーデバイスに再接続しています…" : "Reconnecting to the capture device…";
+    internal static string CancelRetry => Japanese ? "再接続を中止" : "Stop reconnecting";
     internal static string InputRetry => Japanese ? "音声入力が使えません。選択した機器に再接続しています…" : "Audio input unavailable. Reconnecting to the selected device…";
     internal static string OutputRetry => Japanese ? "音声出力が使えません。既定の再生機器に再接続しています…" : "Audio output unavailable. Reconnecting to the default playback device…";
     internal static string TermsMissing => Japanese ? "利用条件を読み込めません。配布フォルダーの内容を確認してください。" : "Could not read the terms. Check the application folder.";
